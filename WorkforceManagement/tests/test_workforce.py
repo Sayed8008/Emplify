@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
+
+from PIL import Image
 
 from workforce import Database, WorkforceService
 from workforce.backend.errors import AuthenticationError, AuthorizationError, NotFoundError, ValidationError
@@ -42,6 +45,13 @@ class WorkforceSystemTests(unittest.TestCase):
     def test_authentication_is_role_specific_and_passwords_are_hashed(self) -> None:
         user = self.service.authenticate("employee", "Employee123", "Employee")
         self.assertEqual(user["id"], self.employee["id"])
+        self.assertEqual(self.service.authenticate("EMPLOYEE", "Employee123", "Employee")["id"], self.employee["id"])
+        with self.assertRaises(ValidationError):
+            self.service.validate_username_available("EmPlOyEe")
+        with self.assertRaises(ValidationError):
+            self.service.create_user(
+                self.admin["id"], "EMPLOYEE", "Duplicate", "Employee", "OtherPass123", self.manager["id"]
+            )
         self.assertNotIn("password_hash", user)
         with self.assertRaises(AuthenticationError):
             self.service.authenticate("employee", "Employee123", "Manager")
@@ -51,6 +61,65 @@ class WorkforceSystemTests(unittest.TestCase):
             ).fetchone()[0]
         self.assertNotEqual(stored, "Employee123")
         self.assertTrue(stored.startswith("pbkdf2_sha256$"))
+
+    def test_profile_contact_hours_and_picture(self) -> None:
+        user_id = self.employee["id"]
+        self.service.update_gmail(user_id, "Person.Name@gmail.com")
+        self.service.update_phone(user_id, "+880 1712-345678")
+        self.service.update_active_hours(user_id, "09:00", "17:30")
+        picture = self.root / "photo.png"
+        Image.new("RGB", (2, 2), (20, 70, 180)).save(picture)
+        profile = self.service.update_profile_picture(user_id, picture)
+
+        self.assertEqual(profile["role"], "Employee")
+        self.assertEqual(profile["gmail"], "person.name@gmail.com")
+        self.assertEqual(profile["phone"], "+8801712345678")
+        self.assertEqual(profile["active_hours"], "09:00-17:30")
+        saved_picture = self.root / profile["profile_picture"]
+        self.assertTrue(saved_picture.is_file())
+        self.assertEqual(saved_picture.read_bytes(), picture.read_bytes())
+        with Image.open(saved_picture) as saved:
+            self.assertEqual(saved.size, (2, 2))
+        with self.assertRaises(ValidationError):
+            self.service.update_gmail(user_id, "person@example.com")
+        with self.assertRaises(ValidationError):
+            self.service.update_active_hours(user_id, "25:00", "17:30")
+
+    def test_profile_picture_preserves_original_file(self) -> None:
+        source = self.root / "landscape.png"
+        picture = Image.new("RGB", (900, 450), "red")
+        picture.paste("blue", (275, 0, 625, 450))
+        picture.save(source)
+        profile = self.service.update_profile_picture(self.employee["id"], source)
+        saved_file = self.root / profile["profile_picture"]
+        self.assertEqual(saved_file.read_bytes(), source.read_bytes())
+        with Image.open(saved_file) as saved:
+            self.assertEqual(saved.size, (900, 450))
+
+    def test_profile_picture_accepts_escaped_and_quoted_paths_with_spaces(self) -> None:
+        source = self.root / "Screenshot From Demo.jpg"
+        Image.new("RGB", (611, 710), "blue").save(source)
+        for entered_path in (str(source).replace(" ", "\\ "), f'"{source}"'):
+            profile = self.service.update_profile_picture(self.employee["id"], entered_path)
+            self.assertEqual((self.root / profile["profile_picture"]).read_bytes(), source.read_bytes())
+        with self.assertRaisesRegex(ValidationError, "Image file not found"):
+            self.service.update_profile_picture(self.employee["id"], str(self.root / "missing.jpg"))
+        oversized = self.root / "oversized.jpg"
+        oversized.write_bytes(b"x" * (5 * 1024 * 1024 + 1))
+        with self.assertRaisesRegex(ValidationError, "larger than 5 MB"):
+            self.service.update_profile_picture(self.employee["id"], oversized)
+
+    def test_existing_database_gains_profile_fields(self) -> None:
+        legacy = self.root / "legacy.db"
+        with sqlite3.connect(legacy) as connection:
+            connection.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, full_name TEXT, role TEXT, password_hash TEXT, active INTEGER, created_at TEXT, updated_at TEXT)")
+            connection.execute("PRAGMA user_version = 1")
+        Database(legacy).initialize()
+        with sqlite3.connect(legacy) as connection:
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+        self.assertTrue({"gmail", "phone", "active_hours", "profile_picture"} <= columns)
+        self.assertEqual(version, 2)
 
     def test_hierarchy_controls_assignment_and_access(self) -> None:
         task = self.service.create_task(
@@ -64,6 +133,23 @@ class WorkforceSystemTests(unittest.TestCase):
             self.service.get_task(self.other_manager["id"], task["id"])
         self.assertEqual(self.service.get_task(self.hr["id"], task["id"])["id"], task["id"])
         self.assertEqual(self.service.get_task(self.admin["id"], task["id"])["id"], task["id"])
+
+    def test_task_codes_follow_assigner_role_and_global_sequence(self) -> None:
+        admin_task = self.service.create_task(
+            self.admin["id"], self.manager["id"], "Admin task", "", "Low", self.future_deadline()
+        )
+        hr_task = self.service.create_task(
+            self.hr["id"], self.manager["id"], "HR task", "", "Low", self.future_deadline()
+        )
+        manager_task = self.service.create_task(
+            self.manager["id"], self.employee["id"], "Manager task", "", "Low", self.future_deadline()
+        )
+        self.assertEqual([admin_task["task_code"], hr_task["task_code"], manager_task["task_code"]],
+                         ["A101", "H102", "M103"])
+        listed = self.service.list_tasks(self.admin["id"])
+        self.assertEqual({row["task_code"] for row in listed}, {"A101", "H102", "M103"})
+        self.assertEqual(next(row for row in listed if row["task_code"] == "M103")["assigner_name"],
+                         "Team Manager")
 
     def other_manager_task(self, assignee_id: int):
         return self.service.create_task(
@@ -93,6 +179,17 @@ class WorkforceSystemTests(unittest.TestCase):
         performance = self.service.performance(self.employee["id"])
         self.assertEqual(performance["reward_points"], 25)
         self.assertEqual(performance["completed_on_time"], 1)
+
+    def test_team_report_does_not_multiply_rewards_by_task_count(self) -> None:
+        for title in ("First", "Second"):
+            task = self.service.create_task(
+                self.manager["id"], self.employee["id"], title, "", "Low", self.future_deadline()
+            )
+            self.service.complete_task(self.employee["id"], task["id"])
+        report = next(row for row in self.service.team_performance(self.manager["id"])
+                      if row["user_id"] == self.employee["id"])
+        self.assertEqual(report["total_assigned"], 2)
+        self.assertEqual(report["reward_points"], 20)
 
     def test_self_task_never_changes_reward_points(self) -> None:
         task = self.service.create_task(
@@ -149,6 +246,16 @@ class WorkforceSystemTests(unittest.TestCase):
             self.admin["id"], "Employee notice", "Read this", "Employee"
         )
         self.assertEqual(self.service.get_announcement(self.employee["id"], announcement["id"])["title"], "Employee notice")
+        employee_alerts = self.service.list_notifications(self.employee["id"], unread_only=True)
+        self.assertTrue(any(item["kind"] == "Announcement" and "Employee notice" in item["message"]
+                            for item in employee_alerts))
+        self.assertFalse(any(item["kind"] == "Announcement"
+                             for item in self.service.list_notifications(self.manager["id"])))
+        self.assertFalse(any(item["kind"] == "Announcement"
+                             for item in self.service.list_notifications(self.admin["id"])))
+        self.service.create_announcement(self.admin["id"], "Everyone", "Hello")
+        self.assertTrue(any(item["kind"] == "Announcement" and "Everyone" in item["message"]
+                            for item in self.service.list_notifications(self.manager["id"])))
         with self.assertRaises(NotFoundError):
             self.service.get_announcement(self.manager["id"], announcement["id"])
         with self.assertRaises(AuthorizationError):

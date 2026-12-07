@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Iterator
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class ManagedConnection(sqlite3.Connection):
@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS users (
     full_name TEXT NOT NULL,
     role TEXT NOT NULL REFERENCES roles(name),
     password_hash TEXT NOT NULL,
+    gmail TEXT,
+    phone TEXT,
+    active_hours TEXT,
+    profile_picture TEXT,
     active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0, 1)),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -170,6 +174,10 @@ class Database:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:
             connection.executescript(SCHEMA)
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)")}
+            for column in ("gmail", "phone", "active_hours", "profile_picture"):
+                if column not in columns:
+                    connection.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT")
             connection.executemany(
                 "INSERT OR IGNORE INTO roles(name, rank) VALUES (?, ?)",
                 [("Admin", 4), ("HR", 3), ("Manager", 2), ("Employee", 1)],
@@ -221,7 +229,7 @@ class Database:
             if integrity != "ok":
                 return False, f"Integrity check failed: {integrity}"
             if not required.issubset(tables):
-                return False, "The file is not a Workforce Management backup."
+                return False, "The file is not an EMPlify backup."
             return True, "Backup is valid."
         except sqlite3.DatabaseError as exc:
             return False, f"Invalid SQLite database: {exc}"

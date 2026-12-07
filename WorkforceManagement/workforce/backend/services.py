@@ -1,14 +1,19 @@
-"""Business rules and authorization for the Workforce Management System."""
+"""Business rules and authorization for EMPlify."""
 
 from __future__ import annotations
 
 import csv
+from io import BytesIO
 import re
+import shlex
 import sqlite3
+from uuid import uuid4
 from contextlib import closing
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, Iterable
+
+from PIL import Image, UnidentifiedImageError
 
 from .database import Database
 from .errors import AuthenticationError, AuthorizationError, NotFoundError, ValidationError
@@ -21,7 +26,16 @@ PRIORITIES = ("Low", "Medium", "High")
 OPEN_STATUSES = ("Pending", "In Progress", "Overdue")
 FINAL_STATUSES = ("Completed", "Completed Late")
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
+GMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@gmail\.com$", re.IGNORECASE)
+PHONE_RE = re.compile(r"^\+?[0-9]{7,15}$")
+HOURS_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$", re.ASCII)
 DUMMY_PASSWORD_HASH = hash_password("not-a-real-user-password")
+TASK_ROLE_PREFIX = {"Admin": "A", "Manager": "M", "HR": "H"}
+
+
+def task_code(task_id: int, assigner_role: str) -> str:
+    """Public task ID; the SQLite ID remains the internal foreign key."""
+    return f"{TASK_ROLE_PREFIX[assigner_role]}{task_id + 100}"
 
 
 def now_iso() -> str:
@@ -155,6 +169,18 @@ class WorkforceService:
         if role not in ROLES:
             raise ValidationError("Invalid role.")
 
+    def validate_username_available(self, username: str) -> None:
+        """Check a proposed username before collecting the rest of a new profile."""
+        username = username.strip()
+        if not USERNAME_RE.fullmatch(username):
+            raise ValidationError("Username must be 3-32 letters, numbers, dots, dashes, or underscores.")
+        with self.db.connect() as connection:
+            existing = connection.execute(
+                "SELECT 1 FROM users WHERE username = ? COLLATE NOCASE LIMIT 1", (username,)
+            ).fetchone()
+        if existing:
+            raise ValidationError("Username already exists.")
+
     def create_user(
         self,
         actor_id: int,
@@ -203,7 +229,8 @@ class WorkforceService:
     def get_user(self, user_id: int) -> dict[str, Any]:
         with self.db.connect() as connection:
             row = connection.execute(
-                """SELECT u.id, u.username, u.full_name, u.role, u.active, u.created_at, u.updated_at,
+                """SELECT u.id, u.username, u.full_name, u.role, u.active, u.gmail, u.phone,
+                          u.active_hours, u.profile_picture, u.created_at, u.updated_at,
                           rr.supervisor_id, s.full_name AS supervisor_name
                    FROM users u
                    LEFT JOIN reporting_relationships rr ON rr.subordinate_id = u.id
@@ -338,6 +365,92 @@ class WorkforceService:
             )
             self._audit(connection, user_id, "change_password", "user", user_id)
 
+    def _update_profile_value(self, user_id: int, field: str, value: str | None) -> dict[str, Any]:
+        if field not in {"gmail", "phone", "active_hours"}:
+            raise ValueError("Unsupported profile field.")
+        with self.db.transaction() as connection:
+            user = self._require_user(connection, user_id)
+            self._require_active(user)
+            connection.execute(
+                f"UPDATE users SET {field} = ?, updated_at = ? WHERE id = ?",
+                (value, now_iso(), user_id),
+            )
+            self._audit(connection, user_id, "update_profile", "user", user_id, field)
+        return self.get_user(user_id)
+
+    def update_gmail(self, user_id: int, gmail: str) -> dict[str, Any]:
+        gmail = gmail.strip().lower()
+        if gmail and (len(gmail) > 254 or not GMAIL_RE.fullmatch(gmail)):
+            raise ValidationError("Enter a valid @gmail.com address.")
+        return self._update_profile_value(user_id, "gmail", gmail or None)
+
+    def update_phone(self, user_id: int, phone: str) -> dict[str, Any]:
+        phone = re.sub(r"[\s()\-]", "", phone)
+        if phone and not PHONE_RE.fullmatch(phone):
+            raise ValidationError("Phone must contain 7-15 digits, optionally starting with +.")
+        return self._update_profile_value(user_id, "phone", phone or None)
+
+    def update_active_hours(self, user_id: int, start: str, end: str) -> dict[str, Any]:
+        start, end = start.strip(), end.strip()
+        if not HOURS_RE.fullmatch(start) or not HOURS_RE.fullmatch(end) or start == end:
+            raise ValidationError("Active hours need different start and end times in HH:MM format.")
+        return self._update_profile_value(user_id, "active_hours", f"{start}-{end}")
+
+    def update_profile_picture(self, user_id: int, source: str | Path) -> dict[str, Any]:
+        source_path = Path(source).expanduser()
+        if isinstance(source, str) and not source_path.is_file():
+            # Warp's copied paths may contain shell-escaped spaces or surrounding quotes.
+            try:
+                parts = shlex.split(source)
+            except ValueError:
+                parts = []
+            if len(parts) == 1:
+                source_path = Path(parts[0]).expanduser()
+        try:
+            if not source_path.is_file():
+                raise ValidationError("Image file not found. Check the path and filename.")
+            if source_path.stat().st_size > 5 * 1024 * 1024:
+                raise ValidationError("Image file is larger than 5 MB.")
+            data = source_path.read_bytes()
+        except OSError as exc:
+            raise ValidationError("Could not read that image file.") from exc
+        if data.startswith(b"\x89PNG\r\n\x1a\n"):
+            extension = ".png"
+        elif data.startswith(b"\xff\xd8\xff"):
+            extension = ".jpg"
+        else:
+            raise ValidationError("Profile pictures must be PNG or JPEG files.")
+        try:
+            with Image.open(BytesIO(data)) as picture:
+                if picture.width * picture.height > 20_000_000:
+                    raise ValidationError("Profile picture dimensions are too large.")
+                picture.verify()
+        except (UnidentifiedImageError, OSError, ValueError, SyntaxError) as exc:
+            raise ValidationError("Profile picture is not a valid image.") from exc
+        folder = self.db.path.parent / "profile_pictures"
+        folder.mkdir(parents=True, exist_ok=True)
+        filename = f"{user_id}_{uuid4().hex}{extension}"
+        destination = folder / filename
+        try:
+            destination.write_bytes(data)
+            with self.db.transaction() as connection:
+                user = self._require_user(connection, user_id)
+                self._require_active(user)
+                old_picture = user["profile_picture"]
+                connection.execute(
+                    "UPDATE users SET profile_picture = ?, updated_at = ? WHERE id = ?",
+                    (f"profile_pictures/{filename}", now_iso(), user_id),
+                )
+                self._audit(connection, user_id, "update_profile_picture", "user", user_id)
+        except Exception:
+            destination.unlink(missing_ok=True)
+            raise
+        if old_picture:
+            old_path = (self.db.path.parent / old_picture).resolve()
+            if old_path.parent == folder.resolve():
+                old_path.unlink(missing_ok=True)
+        return self.get_user(user_id)
+
     # ---------- tasks ----------
     def assignable_users(self, actor_id: int) -> list[dict[str, Any]]:
         with self.db.connect() as connection:
@@ -406,7 +519,8 @@ class WorkforceService:
                 (task_id, actor_id, "Self-assigned" if self_assigned else "Delegated", timestamp),
             )
             if not self_assigned:
-                self._notify(connection, assignee_id, "Task", f"New task assigned: {title}", task_id)
+                self._notify(connection, assignee_id, "Task",
+                             f"New task {task_code(task_id, actor['role'])} assigned: {title}", task_id)
             self._audit(connection, actor_id, "create", "task", task_id,
                         f"assignee={assignee_id}; reward_eligible={int(not self_assigned)}")
         return self.get_task(actor_id, task_id)
@@ -453,7 +567,7 @@ class WorkforceService:
         if not task:
             raise NotFoundError("Task not found.")
         assignee = self._require_user(connection, task["assignee_id"])
-        if actor_id not in (task["assigner_id"], task["assignee_id"]) and not self._can_oversee(
+        if actor["role"] != "Admin" and actor_id not in (task["assigner_id"], task["assignee_id"]) and not self._can_oversee(
             connection, actor, assignee
         ):
             raise AuthorizationError("You cannot access this task.")
@@ -464,13 +578,16 @@ class WorkforceService:
         with self.db.connect() as connection:
             self._require_task_access(connection, actor_id, task_id)
             row = connection.execute(
-                """SELECT t.*, a.full_name AS assigner_name, e.full_name AS assignee_name,
+                """SELECT t.*, a.full_name AS assigner_name, a.role AS assigner_role,
+                          e.full_name AS assignee_name,
                           COALESCE(rt.points, 0) AS reward_points
                    FROM tasks t JOIN users a ON a.id = t.assigner_id JOIN users e ON e.id = t.assignee_id
                    LEFT JOIN reward_transactions rt ON rt.task_id = t.id WHERE t.id = ?""",
                 (task_id,),
             ).fetchone()
-        return dict(row)
+        result = dict(row)
+        result["task_code"] = task_code(result["id"], result["assigner_role"])
+        return result
 
     def list_tasks(self, actor_id: int, status: str | None = None) -> list[dict[str, Any]]:
         self.refresh_overdue_tasks()
@@ -480,8 +597,7 @@ class WorkforceService:
             actor = self._require_user(connection, actor_id)
             params: list[Any] = []
             if actor["role"] == "Admin":
-                scope = "(t.assignee_id = ? OR e.role <> 'Admin')"
-                params.append(actor_id)
+                scope = "1 = 1"
             elif actor["role"] == "Employee":
                 scope = "t.assignee_id = ?"
                 params.append(actor_id)
@@ -497,8 +613,9 @@ class WorkforceService:
                 status_clause = " AND t.status = ?"
                 params.append(status)
             rows = connection.execute(
-                f"""SELECT t.id, t.title, t.priority, t.deadline, t.status, t.progress,
-                           t.reward_eligible, a.full_name AS assigner_name, e.full_name AS assignee_name,
+                f"""SELECT t.id, t.title, t.assigner_id, t.assignee_id, t.priority, t.deadline, t.status, t.progress,
+                           t.reward_eligible, a.full_name AS assigner_name, a.role AS assigner_role,
+                           e.full_name AS assignee_name,
                            COALESCE(rt.points, 0) AS reward_points
                     FROM tasks t JOIN users a ON a.id = t.assigner_id JOIN users e ON e.id = t.assignee_id
                     LEFT JOIN reward_transactions rt ON rt.task_id = t.id
@@ -507,7 +624,7 @@ class WorkforceService:
                               WHEN 'Pending' THEN 3 ELSE 4 END, t.deadline""",
                 params,
             ).fetchall()
-        return [dict(row) for row in rows]
+        return [dict(row) | {"task_code": task_code(row["id"], row["assigner_role"])} for row in rows]
 
     def update_task_progress(self, actor_id: int, task_id: int, progress: int) -> dict[str, Any]:
         if progress < 0 or progress > 100:
@@ -571,7 +688,8 @@ class WorkforceService:
                 (task_id, actor_id, task["status"], new_status, completed_iso),
             )
             if task["assigner_id"] != task["assignee_id"]:
-                self._notify(connection, task["assigner_id"], "Task", f"Task #{task_id} completed: {task['title']}", task_id)
+                assigner_role = self._require_user(connection, task["assigner_id"])["role"]
+                self._notify(connection, task["assigner_id"], "Task", f"Task {task_code(task_id, assigner_role)} completed: {task['title']}", task_id)
             self._audit(connection, actor_id, "complete", "task", task_id, f"status={new_status}; points={points}")
         return self.get_task(actor_id, task_id)
 
@@ -591,7 +709,9 @@ class WorkforceService:
             )
             recipient = task["assignee_id"] if actor_id != task["assignee_id"] else task["assigner_id"]
             if recipient != actor_id:
-                self._notify(connection, recipient, "Comment", f"New comment on task #{task_id}", task_id)
+                assigner_role = self._require_user(connection, task["assigner_id"])["role"]
+                self._notify(connection, recipient, "Comment",
+                             f"New comment on task {task_code(task_id, assigner_role)}", task_id)
             self._audit(connection, actor_id, "comment", "task", task_id)
 
     def task_timeline(self, actor_id: int, task_id: int) -> dict[str, list[dict[str, Any]]]:
@@ -661,10 +781,10 @@ class WorkforceService:
                            SUM(CASE WHEN t.status = 'Overdue'     THEN 1 ELSE 0 END)            AS overdue,
                            SUM(CASE WHEN t.status = 'Completed'   THEN 1 ELSE 0 END)            AS completed_on_time,
                            SUM(CASE WHEN t.status = 'Completed Late' THEN 1 ELSE 0 END)         AS completed_late,
-                           COALESCE(SUM(rt.points), 0)                                          AS reward_points
+                           COALESCE((SELECT SUM(rt.points) FROM reward_transactions rt
+                                     WHERE rt.user_id = u.id), 0)                                AS reward_points
                     FROM users u
                     LEFT JOIN tasks t  ON t.assignee_id = u.id
-                    LEFT JOIN reward_transactions rt ON rt.user_id = u.id
                     WHERE u.id IN ({placeholders})
                     GROUP BY u.id, u.full_name, u.role
                     ORDER BY CASE u.role WHEN 'HR' THEN 1 WHEN 'Manager' THEN 2 ELSE 3 END, u.full_name""",
@@ -874,6 +994,13 @@ class WorkforceService:
                 (actor_id, title.strip(), body.strip(), target_role, now_iso()),
             )
             announcement_id = cursor.lastrowid
+            recipients = connection.execute(
+                "SELECT id FROM users WHERE active = 1 AND id <> ? AND (? IS NULL OR role = ?)",
+                (actor_id, target_role, target_role),
+            ).fetchall()
+            for recipient in recipients:
+                self._notify(connection, recipient["id"], "Announcement",
+                             f"New announcement: {title.strip()}")
             self._audit(connection, actor_id, "publish", "announcement", announcement_id,
                         f"target={target_role or 'All'}")
         return self.get_announcement(actor_id, announcement_id)
