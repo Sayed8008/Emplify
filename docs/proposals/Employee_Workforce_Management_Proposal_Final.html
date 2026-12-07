@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Employee's Workforce Management System — SDP-II Proposal</title>
+<style>
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ddd; }
+  body { font-family: "Times New Roman", Times, serif; color: #111; }
+  .page {
+    position: relative; width: 8.5in; height: 11in; margin: 0 auto;
+    padding: .32in .72in .58in; background: white; overflow: hidden;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3, .sans { font-family: Arial, Helvetica, sans-serif; color: #1f4a70; }
+  h1 {
+    margin: 0 0 .10in; padding-bottom: .08in; border-bottom: 1.2px solid #1f4a70;
+    font-size: 18pt; line-height: 1.05; font-weight: 700;
+  }
+  h2 { margin: .09in 0 .055in; font-size: 12.2pt; line-height: 1.08; font-weight: 700; }
+  h3 { margin: .075in 0 .035in; font-size: 11.2pt; line-height: 1.08; font-weight: 700; }
+  p { margin: 0 0 .075in; font-size: 11.25pt; line-height: 1.18; text-align: justify; }
+  ul, ol { margin: .025in 0 .075in .25in; padding: 0; }
+  li { margin: 0; padding-left: .01in; font-size: 11.05pt; line-height: 1.14; }
+  .compact li { line-height: 1.08; }
+  .callout {
+    margin: .06in 0 .13in; padding: .045in .07in .045in .075in;
+    background: #eaf3f8; border-left: 3px solid #1284bd;
+    font-size: 11.15pt; line-height: 1.22; text-align: justify;
+  }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .04in 0 .02in; }
+  th {
+    padding: .035in .07in; border: 1px solid #8196a7; background: #1f4a70;
+    color: white; font: 700 10.8pt/1.1 Arial, Helvetica, sans-serif; text-align: left;
+  }
+  td {
+    padding: .03in .07in; border: 1px solid #94a7b7;
+    font-size: 10.85pt; line-height: 1.10; vertical-align: top; text-align: left;
+  }
+  td strong { font-weight: 700; }
+  .page-no { position: absolute; bottom: .37in; left: 0; right: 0; text-align: center; color: #666; font-size: 6.5pt; }
+  .mono {
+    margin: .035in 0 .075in; padding: .055in .02in; background: #f5f6f7;
+    white-space: pre-wrap; font: 8.2pt/1.38 "Courier New", monospace;
+  }
+  .small { font-size: 10.6pt; }
+  .tiny { font-size: 9.6pt; }
+
+  /* Cover */
+  .cover { padding: .68in .71in .62in; text-align: center; }
+  .cover-logo { display: block; width: 1.58in; height: 1.58in; object-fit: contain; margin: 0 auto .20in; }
+  .cover .university { margin: 0; font: 700 14pt/1.2 Arial, sans-serif; color: #111; }
+  .cover .department { margin-top: .11in; font: 700 11.6pt/1.2 Arial, sans-serif; }
+  .cover .term { margin-top: .10in; font: 10.5pt Arial, sans-serif; }
+  .cover .proposal { margin-top: .28in; font: 700 18pt/1.2 Arial, sans-serif; color: #1f4a70; }
+  .cover .label { margin-top: .31in; font: 700 9.6pt Arial, sans-serif; }
+  .cover .title { margin: .12in auto .31in; width: 6.6in; font: 700 20pt/1.35 Arial, sans-serif; color: #1f4a70; }
+  .cover table { margin-top: .02in; height: 2.83in; text-align: left; }
+  .cover th { font-size: 11.2pt; padding: .055in .08in; }
+  .cover td { font-size: 11pt; line-height: 1.20; padding: .04in .08in; }
+  .cover .person { display: block; font-weight: 700; margin-bottom: .015in; }
+  .cover .id { display: block; margin-bottom: .075in; }
+  .cover-footer {
+    position: absolute; bottom: .45in; left: 0; right: 0;
+    color: #40566b; font-size: 6.6pt; text-align: center;
+  }
+
+  /* Page-specific tuning */
+  .features td { font-size: 10.55pt; line-height: 1.06; padding-top: .023in; padding-bottom: .023in; }
+  .features th:first-child { width: 33.5%; }
+  .method-spacer { height: .43in; }
+  .arch td, .arch th { font-size: 10.55pt; }
+  .three-col { display: grid; grid-template-columns: 1fr 1.06fr 1fr; gap: .12in; margin-top: .02in; }
+  .three-col h3 { margin-top: 0; }
+  .three-col p { font-size: 10.65pt; line-height: 1.28; text-align: left; }
+  .references p { font-size: 10.45pt; line-height: 1.20; text-indent: -.25in; padding-left: .25in; margin-bottom: .06in; }
+  .tech td, .tech th { font-size: 10.2pt; line-height: 1.06; }
+  .note-box { width: 2.35in; margin-top: 0; }
+
+  /* Workflow diagram */
+  .workflow-page { padding: .56in .58in .42in; }
+  .workflow-page svg { display: block; width: 100%; height: 9.95in; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<section class="page cover">
+  <img class="cover-logo" src="../assets/extracted_asset-000.png" alt="BUBT logo">
+  <div class="university">Bangladesh University of Business and Technology (BUBT)</div>
+  <div class="department">Department of Computer Science and Engineering</div>
+  <div class="term">Fall 2026</div>
+  <div class="proposal">Project Proposal on SDP-II</div>
+  <div class="label">Title</div>
+  <div class="title">Employee's Workforce Management System</div>
+  <table>
+    <tr><th>Submitted by</th><th>Supervised by</th></tr>
+    <tr>
+      <td>
+        <span class="person">Md. Abu Sayed</span><span class="id">ID: 20255103162</span>
+        <span class="person">Md. Shaharia Islam</span><span class="id">ID: 20255103200</span>
+        <span class="person">Inteshar Al Islam</span><span class="id">ID: 20255103168</span>
+        <span class="person">Md. Muztahid Hossain Abir</span><span class="id">ID: 20255103177</span>
+        <span class="person">Majarul Islam Biplob</span><span class="id">ID: 20255103174</span>
+      </td>
+      <td><span class="person">Ali Azgar</span>Assistant Professor<br>Department of CSE, BUBT</td>
+    </tr>
+  </table>
+  <div class="cover-footer">Employee's Workforce Management System</div>
+</section>
+
+<!-- Page 1 -->
+<section class="page">
+  <h1>Introduction</h1>
+  <p>Organizations depend on coordinated work across people with different responsibilities. In many small and medium organizations, tasks are distributed through informal messages, spreadsheets, or verbal instructions. This makes it difficult to identify responsibility, follow deadlines, review progress, and evaluate performance consistently.</p>
+  <p>The Employee's Workforce Management System is a terminal-based application that combines hierarchical task assignment, progress tracking, rewards, performance monitoring, statistical reports, private notes, notifications, and audit records in one workspace. It provides four role-specific portals: Employee, Manager, HR, and Admin.</p>
+  <p>The portals follow the hierarchy <strong>Admin → HR → Manager → Employee</strong>. Authorized higher roles may assign tasks to permitted lower roles and view their performance statistics. Admin, HR, and Manager users may also assign tasks to themselves; Employee users cannot. A self-assigned task never increases or decreases reward points.</p>
+  <p>The application will be developed in Python and will use SQLite for local data storage. Python provides a standard interface to SQLite, while SQLite is a lightweight disk-based database that does not require a separate database server [1]. A layered design will separate the terminal interface, business rules, analytics, repositories, and database operations.</p>
+  <div class="callout"><strong>Project scope:</strong> The first version is intended for one organization using a local SQLite database. Each account has one assigned role and enters through the corresponding Employee, Manager, HR, or Admin portal. Portal selection does not grant permission; the stored role and hierarchy scope are verified during login and before sensitive operations.</div>
+
+  <h2>Project Boundary</h2>
+  <table>
+    <tr><th>Included in the Proposed System</th><th>Excluded from the Proposed System</th></tr>
+    <tr>
+      <td><strong>Authentication, role hierarchy, task assignment, self-assignment rules, progress tracking, comments, rewards, performance dashboards, statistical graphs, notes, notifications, reports, audit logs, and local backup.</strong></td>
+      <td>Attendance, check-in/check-out, leave, payroll, recruitment, benefits, employee lifecycle administration, biometric/GPS tracking, chat servers, video meetings, mobile/web applications, and cloud synchronization.</td>
+    </tr>
+  </table>
+  <p>This controlled boundary keeps the project achievable within an SDP-II schedule while demonstrating secure authorization, connected task workflows, analytics, and reliable data handling.</p>
+  <div class="page-no">1</div>
+</section>
+
+<!-- Page 2 -->
+<section class="page">
+  <h1>Motivation</h1>
+  <p>The project is motivated by the need for a transparent and dependable way to distribute work, follow deadlines, and assess task-based performance. The proposed system is not a complete human-resource management platform. It focuses on workforce coordination and converts recorded task activity into useful performance information.</p>
+
+  <h2>Existing Problems</h2>
+  <ul>
+    <li>Tasks may be assigned through unrelated messages or spreadsheets and can easily be missed.</li>
+    <li>Users may not know the priority, deadline, current status, or exact responsibility for a task.</li>
+    <li>Managers may have no single view of pending, completed, and overdue team work.</li>
+    <li>Verbal updates provide little history, accountability, or evidence for performance evaluation.</li>
+    <li>Reward points may be manipulated if users can award points through their own tasks.</li>
+    <li>Senior roles may struggle to compare lower-role performance or identify workload bottlenecks.</li>
+    <li>Personal work notes may be scattered across paper or unrelated applications.</li>
+    <li>Weak permission checks may expose task details, private notes, or reports.</li>
+  </ul>
+
+  <h2>Why the Proposed Solution Is Appropriate</h2>
+  <table>
+    <tr><th style="text-align:center">Operational Feasibility</th><th style="text-align:center">Technical Feasibility</th></tr>
+    <tr>
+      <td><strong>• Familiar numbered terminal menus<br>• No continuous internet requirement<br>• Separate role-specific workspaces<br>• Clear assignment and reporting hierarchy<br>• Automatic rewards and notifications</strong></td>
+      <td>• Modular Python development<br>• Embedded SQLite database [1]<br>• Lightweight, testable terminal interface<br>• Parameterized SQL and foreign keys [1][2]<br>• Exportable reports and statistical graphs</td>
+    </tr>
+  </table>
+
+  <h2>Expected Value</h2>
+  <p>The system should make responsibilities and deadlines easier to understand, maintain a traceable history of task activity, and provide authorized leaders with a consistent view of lower-role performance. The reward policy encourages timely completion while protecting fairness by excluding self-assigned work from point changes. Statistical reports and graphs will make completion trends, workloads, overdue work, and reward results easier to interpret. The project will also provide practical experience in requirements analysis, modular Python development, relational database design, authorization, analytics, automated testing, and software documentation.</p>
+  <div class="page-no">2</div>
+</section>
+
+<!-- Page 3 -->
+<section class="page">
+  <h1>Objectives</h1>
+  <h2>General Objective</h2>
+  <p>To design and develop a secure, user-friendly, offline, terminal-based workforce system that coordinates tasks across a four-role hierarchy and provides fair reward calculation, performance monitoring, statistical reporting, and private notes.</p>
+
+  <h2>Specific Objectives</h2>
+  <ol class="compact">
+    <li>Provide separate Employee, Manager, HR, and Admin portals with role verification.</li>
+    <li>Authenticate active accounts using hashed passwords and mandatory temporary-password changes.</li>
+    <li>Enforce the Admin → HR → Manager → Employee hierarchy for assignment and report access.</li>
+    <li>Allow higher roles to assign tasks to permitted lower roles within their scope.</li>
+    <li>Allow Admin, HR, and Manager self-assignment while preventing Employee self-assignment.</li>
+    <li>Track task priority, deadline, progress, status, comments, and complete activity history.</li>
+    <li>Apply rewards for eligible on-time or overdue completion according to configured rules.</li>
+    <li>Guarantee that self-assigned tasks produce no reward-point change.</li>
+    <li>Provide lower-role performance dashboards, statistical reports, and graphs.</li>
+    <li>Provide private notes, notifications, audit logs, CSV export, and validated backup.</li>
+  </ol>
+
+  <h1 style="margin-top:.07in">Possible Outcome</h1>
+  <p>At project completion, the team expects to deliver a working Python application with the following outcomes:</p>
+  <ul>
+    <li>A central SQLite database containing consistent task, hierarchy, reward, note, and audit records.</li>
+    <li>Four isolated portals that open only after successful authentication and role matching.</li>
+    <li>A complete task lifecycle from assignment through progress, completion, reward evaluation, and reporting.</li>
+    <li>Fair reward records that cannot be changed by completing a self-assigned task.</li>
+    <li>Hierarchy-based dashboards showing lower-role performance only to authorized users.</li>
+    <li>Statistical graphs for task status, completion rate, deadlines, workload, and reward trends.</li>
+    <li>Private notes visible only to their owner.</li>
+  </ul>
+  <div class="callout"><strong>Success criterion:</strong> A complete scenario—from role-based login and hierarchical task assignment to completion, reward evaluation, lower-role performance reporting, graph generation, and note management—must execute without unauthorized access, inconsistent records, or reward changes from self-assigned work.</div>
+  <div class="page-no">3</div>
+</section>
+
+<!-- Page 4 -->
+<section class="page features">
+  <h1>Features</h1>
+  <table>
+    <tr><th>Module</th><th>Main Functions</th></tr>
+    <tr><td><strong>Authentication &amp; Portals</strong></td><td>Separate role entry points; login, logout, password change, active-account check, temporary-password handling, and role matching.</td></tr>
+    <tr><td><strong>Role Hierarchy</strong></td><td>Enforce Admin → HR → Manager → Employee authority and limit assignment and visibility to permitted lower-role users.</td></tr>
+    <tr><td><strong>Task Management</strong></td><td>Create, assign, view, filter, update, cancel, and complete tasks; record priority, deadline, progress, status, and history.</td></tr>
+    <tr><td><strong>Self-Assignment</strong></td><td>Permit Admin, HR, and Manager self-assignment; prevent Employee self-assignment; mark self-assigned work as reward-ineligible.</td></tr>
+    <tr><td><strong>Tasks &amp; Comments</strong></td><td>Add shared comments and preserve an ordered activity trail for assignments, edits, progress, and completion.</td></tr>
+    <tr><td><strong>Reward System</strong></td><td>Apply configured on-time or overdue outcomes to eligible tasks; self-assigned tasks always produce zero point change.</td></tr>
+    <tr><td><strong>Performance Dashboard</strong></td><td>Show personal and authorized lower-role completion rates, overdue totals, active workload, and reward balance.</td></tr>
+    <tr><td><strong>Statistical Graphs</strong></td><td>Generate bar, line, and pie charts for task status, completion trends, deadlines, role/team comparison, and rewards.</td></tr>
+    <tr><td><strong>Notes</strong></td><td>Create, search, pin, edit, archive, and delete private notes owned only by the logged-in user.</td></tr>
+    <tr><td><strong>Notifications</strong></td><td>Alert users about assignments, comments, approaching deadlines, overdue tasks, completion, and reward events.</td></tr>
+    <tr><td><strong>Reports &amp; Audit</strong></td><td>Generate individual, team, role, deadline, reward, and task-status reports; CSV export and sensitive-action records.</td></tr>
+    <tr><td><strong>Settings &amp; Backup</strong></td><td>Reward rules, reminder thresholds, local settings, audit access, and validated local backup/restore.</td></tr>
+  </table>
+
+  <h2>Usability and Reliability Requirements</h2>
+  <ul class="compact">
+    <li>English, ASCII-friendly terminal menus with numbered choices and a consistent Back option.</li>
+    <li>Clear validation messages instead of database exceptions or Python tracebacks.</li>
+    <li>Search by user, task code, title, priority, status, deadline, note title, or date.</li>
+    <li>Confirmation before task cancellation, reward adjustment, or backup restoration.</li>
+    <li>Unique identifiers, valid foreign keys, controlled task states, and immutable reward history [2].</li>
+    <li>Role and scope checks before assignment, performance viewing, export, or audit access.</li>
+  </ul>
+  <div class="page-no">4</div>
+</section>
+
+<!-- Page 5 -->
+<section class="page">
+  <h1>Method (Work Flow Diagram)</h1>
+  <h2>Development Method</h2>
+  <p>An iterative development method will be used. The team will confirm hierarchy and reward rules, design the database and portal menus, implement one module at a time, integrate related modules, test complete role-based scenarios, and prepare deployment and user documentation.</p>
+
+  <div class="method-spacer"></div>
+  <h2>System Architecture</h2>
+  <table class="arch">
+    <tr><th>Role-Specific CLI</th><th>Service Layer</th><th>Repository &amp; Data Layer</th></tr>
+    <tr>
+      <td><strong>Menus, forms, messages, dashboards</strong></td>
+      <td>Hierarchy rules, validation, authorization, rewards, analytics, audit</td>
+      <td>Parameterized SQL → SQLite</td>
+    </tr>
+  </table>
+  <div class="three-col">
+    <div>
+      <h3>Core Data Entities</h3>
+      <p>Users, Roles, Reporting Relationships, Tasks, Assignments, Task History, Comments, Reward Rules, Reward Transactions, Notes, Notifications, Settings, and Audit Logs.</p>
+    </div>
+    <div>
+      <h3>Testing Strategy</h3>
+      <p>Unit tests verify hierarchy, deadlines, reward eligibility, task transitions, and note ownership. Integration tests verify database consistency, notifications, report totals, graph data, and backup.</p>
+    </div>
+    <div>
+      <h3>Authorization Scenarios</h3>
+      <p>Tests cover upward assignment, peer access, Employee self-assignment, unauthorized performance viewing, private-note access, and direct reward manipulation.</p>
+    </div>
+  </div>
+  <div class="page-no">5</div>
+</section>
+
+<!-- Page 6: workflow diagram -->
+<section class="page workflow-page">
+<svg viewBox="0 0 760 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Software workflow diagram">
+  <defs>
+    <linearGradient id="navy" x1="0" x2="1"><stop stop-color="#004287"/><stop offset="1" stop-color="#07589e"/></linearGradient>
+    <linearGradient id="bluebox" x1="0" x2="1"><stop stop-color="#eff9ff"/><stop offset="1" stop-color="#d2edff"/></linearGradient>
+    <linearGradient id="greenbox" x1="0" x2="1"><stop stop-color="#effff3"/><stop offset="1" stop-color="#d7f8db"/></linearGradient>
+    <linearGradient id="purplebox" x1="0" x2="1"><stop stop-color="#fbf1ff"/><stop offset="1" stop-color="#ead5ff"/></linearGradient>
+    <linearGradient id="orangebox" x1="0" x2="1"><stop stop-color="#fff7ee"/><stop offset="1" stop-color="#ffe2c6"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#07589e"/></marker>
+    <marker id="garrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0b9c3d"/></marker>
+    <marker id="rarrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ef2f28"/></marker>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity=".18"/></filter>
+  </defs>
+  <style>
+    .t{font-family:Arial,sans-serif;fill:#073968}.w{fill:white}.b{font-weight:700}.s{font-size:11px}.m{font-size:13px}.l{font-size:17px}
+    .box{fill:url(#bluebox);stroke:#008ae0;stroke-width:1.2;rx:5}.flow{fill:none;stroke:#07589e;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <rect x="62" y="4" width="636" height="47" rx="6" fill="url(#navy)" filter="url(#shadow)"/>
+  <text x="380" y="25" text-anchor="middle" class="w b l" font-family="Arial">Employee's Workforce Management System</text>
+  <text x="380" y="42" text-anchor="middle" class="w m" font-family="Arial">Software Workflow Diagram</text>
+  <rect x="298" y="60" width="164" height="30" rx="17" fill="#079b32"/>
+  <text x="380" y="81" text-anchor="middle" class="w b l" font-family="Arial">START</text>
+  <path d="M380 90V103" class="flow"/>
+  <rect x="255" y="104" width="250" height="48" class="box"/>
+  <text x="380" y="123" text-anchor="middle" class="t b m">Load Configuration and Database</text>
+  <text x="380" y="140" text-anchor="middle" class="t s">Read settings, connect SQLite, and run migrations.</text>
+  <path d="M380 152V166" class="flow"/>
+  <rect x="210" y="167" width="340" height="40" rx="5" fill="url(#navy)"/>
+  <text x="380" y="192" text-anchor="middle" class="w b l" font-family="Arial">Secure Portal Selection</text>
+  <text x="380" y="220" text-anchor="middle" class="t s">Choose a portal; access is verified against the stored role.</text>
+
+  <path d="M380 207V235 M92 235H668" class="flow"/>
+  <path d="M92 235V250 M284 235V250 M476 235V250 M668 235V250" class="flow"/>
+  <g>
+    <rect x="12" y="250" width="176" height="118" rx="7" fill="url(#bluebox)" stroke="#008ae0"/>
+    <circle cx="34" cy="272" r="15" fill="#07589e"/><text x="34" y="278" text-anchor="middle" class="w b m">E</text>
+    <text x="55" y="270" class="t b m">EMPLOYEE PORTAL</text>
+    <text x="28" y="293" class="t s">• My Assigned Tasks</text><text x="28" y="309" class="t s">• Progress &amp; Comments</text>
+    <text x="28" y="325" class="t s">• My Performance</text><text x="28" y="341" class="t s">• Notes</text><text x="28" y="357" class="t s">• Notifications</text>
+  </g>
+  <g>
+    <rect x="202" y="250" width="176" height="118" rx="7" fill="url(#greenbox)" stroke="#21bf51"/>
+    <circle cx="224" cy="272" r="15" fill="#087f54"/><text x="224" y="278" text-anchor="middle" class="w b m">M</text>
+    <text x="245" y="270" class="t b m">MANAGER PORTAL</text>
+    <text x="218" y="293" class="t s">• Assign Employee Tasks</text><text x="218" y="309" class="t s">• Self-Assigned Tasks</text>
+    <text x="218" y="325" class="t s">• Team Performance</text><text x="218" y="341" class="t s">• Reports &amp; Graphs</text><text x="218" y="357" class="t s">• Notes</text>
+  </g>
+  <g>
+    <rect x="392" y="250" width="176" height="118" rx="7" fill="url(#purplebox)" stroke="#9b4de4"/>
+    <circle cx="414" cy="272" r="15" fill="#7015a8"/><text x="414" y="278" text-anchor="middle" class="w b m">H</text>
+    <text x="435" y="270" class="t b m">HR PORTAL</text>
+    <text x="408" y="293" class="t s">• Assign Lower Roles</text><text x="408" y="309" class="t s">• Self-Assigned Tasks</text>
+    <text x="408" y="325" class="t s">• Performance Reports</text><text x="408" y="341" class="t s">• Statistical Graphs</text><text x="408" y="357" class="t s">• Notes</text>
+  </g>
+  <g>
+    <rect x="582" y="250" width="166" height="118" rx="7" fill="url(#orangebox)" stroke="#ff7b24"/>
+    <circle cx="604" cy="272" r="15" fill="#ef5d0b"/><text x="604" y="278" text-anchor="middle" class="w b m">A</text>
+    <text x="625" y="270" class="t b m">ADMIN PORTAL</text>
+    <text x="598" y="293" class="t s">• Accounts &amp; Roles</text><text x="598" y="309" class="t s">• Hierarchy Settings</text>
+    <text x="598" y="325" class="t s">• Task Oversight</text><text x="598" y="341" class="t s">• Reports &amp; Audit</text><text x="598" y="357" class="t s">• System Settings</text>
+  </g>
+
+  <path d="M380 368V390" class="flow"/>
+  <rect x="248" y="391" width="264" height="43" class="box"/>
+  <text x="380" y="410" text-anchor="middle" class="t b m">Authenticate and Verify Role</text>
+  <text x="380" y="426" text-anchor="middle" class="t s">Email, password, active status, portal, and scope.</text>
+  <path d="M380 434V449" class="flow"/>
+  <polygon points="380,449 465,481 380,513 295,481" fill="#fff4cf" stroke="#f2a300"/>
+  <text x="380" y="478" text-anchor="middle" class="t b s">Credentials and</text><text x="380" y="492" text-anchor="middle" class="t b s">role valid?</text>
+  <path d="M295 481H185V526" fill="none" stroke="#ef2f28" stroke-width="2" marker-end="url(#rarrow)"/>
+  <text x="235" y="472" fill="#ef2f28" class="b s" font-family="Arial">NO</text>
+  <rect x="80" y="527" width="210" height="48" rx="6" fill="#fff0f0" stroke="#ef2f28"/>
+  <text x="185" y="547" text-anchor="middle" fill="#b81616" class="b m" font-family="Arial">Access Denied</text>
+  <text x="185" y="563" text-anchor="middle" fill="#b81616" class="s" font-family="Arial">Return to portal login.</text>
+  <path d="M185 575V590H40V187H210" fill="none" stroke="#ef2f28" stroke-width="1.8" marker-end="url(#rarrow)"/>
+  <path d="M380 513V530" fill="none" stroke="#0b9c3d" stroke-width="2" marker-end="url(#garrow)"/>
+  <text x="392" y="522" fill="#0b9c3d" class="b s" font-family="Arial">YES</text>
+  <rect x="250" y="531" width="260" height="40" rx="5" fill="url(#navy)"/>
+  <text x="380" y="556" text-anchor="middle" class="w b l" font-family="Arial">Open Role-Specific Dashboard</text>
+  <path d="M380 571V587" class="flow"/>
+
+  <rect x="220" y="588" width="320" height="48" class="box"/>
+  <text x="380" y="607" text-anchor="middle" class="t b m">Create, Receive, or View Task</text>
+  <text x="380" y="624" text-anchor="middle" class="t s">Higher role → lower role; authorized roles → self.</text>
+  <path d="M380 636V651" class="flow"/>
+  <polygon points="380,651 492,684 380,717 268,684" fill="#fff4cf" stroke="#f2a300"/>
+  <text x="380" y="681" text-anchor="middle" class="t b s">Assignment allowed by</text><text x="380" y="695" text-anchor="middle" class="t b s">hierarchy and scope?</text>
+  <path d="M492 684H600V646" fill="none" stroke="#ef2f28" stroke-width="2" marker-end="url(#rarrow)"/>
+  <text x="529" y="676" fill="#ef2f28" class="b s" font-family="Arial">NO</text>
+  <rect x="566" y="598" width="170" height="49" rx="6" fill="#fff0f0" stroke="#ef2f28"/>
+  <text x="651" y="619" text-anchor="middle" fill="#b81616" class="b m" font-family="Arial">Reject Action</text>
+  <text x="651" y="635" text-anchor="middle" fill="#b81616" class="s" font-family="Arial">Log authorization failure.</text>
+  <path d="M380 717V733" fill="none" stroke="#0b9c3d" stroke-width="2" marker-end="url(#garrow)"/>
+  <text x="392" y="727" fill="#0b9c3d" class="b s" font-family="Arial">YES</text>
+  <rect x="216" y="734" width="328" height="47" class="box"/>
+  <text x="380" y="753" text-anchor="middle" class="t b m">Track Progress, Comments, and Completion</text>
+  <text x="380" y="770" text-anchor="middle" class="t s">Preserve task status and activity history.</text>
+  <path d="M380 781V796" class="flow"/>
+  <polygon points="380,796 490,827 380,858 270,827" fill="#fff4cf" stroke="#f2a300"/>
+  <text x="380" y="824" text-anchor="middle" class="t b s">Self-assigned</text><text x="380" y="838" text-anchor="middle" class="t b s">task?</text>
+  <path d="M270 827H151V871" fill="none" stroke="#07589e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="205" y="818" class="t b s">YES</text>
+  <rect x="64" y="872" width="177" height="46" class="box"/>
+  <text x="152" y="891" text-anchor="middle" class="t b m">Zero Point Change</text>
+  <text x="152" y="907" text-anchor="middle" class="t s">Record completion only.</text>
+  <path d="M490 827H610V871" fill="none" stroke="#0b9c3d" stroke-width="2" marker-end="url(#garrow)"/>
+  <text x="544" y="818" fill="#0b9c3d" class="b s" font-family="Arial">NO</text>
+  <rect x="518" y="872" width="190" height="46" fill="url(#greenbox)" stroke="#21bf51" rx="5"/>
+  <text x="613" y="891" text-anchor="middle" class="t b m">Apply Reward Rule</text>
+  <text x="613" y="907" text-anchor="middle" class="t s">On-time or overdue outcome.</text>
+  <path d="M152 918V934H380 M613 918V934H380 M380 934V944" class="flow"/>
+  <rect x="180" y="945" width="400" height="39" rx="5" fill="url(#navy)"/>
+  <text x="380" y="969" text-anchor="middle" class="w b m" font-family="Arial">Update Performance, Graphs, Notifications, and Audit</text>
+  <rect x="62" y="990" width="636" height="1" fill="#d8ecfa"/>
+</svg>
+</section>
+
+<!-- Page 7 -->
+<section class="page">
+  <h1>Usage</h1>
+  <h2>Target Users and Environment</h2>
+  <p>The system is intended for Employee, Manager, HR, and Admin users of one organization. It will run locally from a terminal on Windows or Linux using Python 3 and SQLite. Internet access is not required for normal operation.</p>
+
+  <h2>Typical Task Cycle</h2>
+  <ol start="11" class="compact">
+    <li>The user starts the application and selects the portal matching the assigned role.</li>
+    <li>The system validates the email, password, active-account status, portal, and role.</li>
+    <li>A Manager creates a high-priority task for an Employee and sets a deadline.</li>
+    <li>The Employee receives a notification, opens the task, comments, and updates progress.</li>
+    <li>The Employee completes the task; the system compares completion time with the deadline.</li>
+    <li>Because another authorized user assigned it, the reward engine records the on-time or overdue result.</li>
+    <li>The Manager views the Employee's status, team report, and statistical graphs.</li>
+    <li>A higher role views lower-role performance only within its permitted scope.</li>
+    <li>The Employee saves a private reminder in Notes; it does not appear in management reports.</li>
+  </ol>
+
+  <h2>Example Performance Summary</h2>
+  <div class="mono">Employee     : EMP-0124 — Rahim Ahmed
+Role         : Employee
+Period       : 01-10-2026 to 31-10-2026
+
+Assigned     : 18              Completed    : 15
+In Progress  : 2               Pending      : 1
+On Time      : 13              Completed Late: 2
+Completion   : 83.33%          On-Time Rate : 86.67%
+Reward       : 120 points</div>
+  <p>The same task cycle generates related records in assignments, task history, comments, rewards, notifications, analytics, and audit logs. A self-assigned task contributes to workload statistics but always causes a zero-point reward change.</p>
+
+  <h2>Minimum Requirements</h2>
+  <ul>
+    <li>Computer capable of running Python 3</li>
+    <li>Keyboard and terminal or command prompt</li>
+    <li>Approximately 100 MB free disk space</li>
+    <li>Matplotlib package for exported statistical graphs [4]</li>
+    <li>External drive or separate folder recommended for backup copies</li>
+  </ul>
+  <div class="page-no">7</div>
+</section>
+
+<!-- Page 8 -->
+<section class="page references">
+  <h1>References</h1>
+  <p>[1] Python Software Foundation, “sqlite3 — DB-API 2.0 interface for SQLite databases,” Python 3 Documentation. Available: https://docs.python.org/3/library/sqlite3.html (accessed October 10, 2026).</p>
+  <p>[2] SQLite Project, “SQLite Foreign Key Support,” SQLite Documentation. Available: https://www.sqlite.org/foreignkeys.html (accessed October 10, 2026).</p>
+  <p>[3] OWASP Foundation, “Password Storage Cheat Sheet,” OWASP Cheat Sheet Series. Available: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html (accessed October 10, 2026).</p>
+  <p>[4] Matplotlib Development Team, “Matplotlib Documentation,” Matplotlib. Available: https://matplotlib.org/stable/ (accessed October 10, 2026).</p>
+
+  <h2 style="margin-top:.20in">Proposed Technologies</h2>
+  <table class="tech">
+    <tr><th style="width:33%">Area</th><th style="width:33.5%">Selected Technology /<br>Approach</th><th>Reason</th></tr>
+    <tr><td><strong>Programming</strong></td><td>Python 3</td><td>Readable, modular, and suitable for rapid development.</td></tr>
+    <tr><td><strong>Database</strong></td><td>SQLite through Python's sqlite3 module</td><td>Offline, lightweight, serverless, and relational [1][2].</td></tr>
+    <tr><td><strong>User Interface</strong></td><td>English terminal menus with role-specific portals</td><td>Low-resource, keyboard-friendly, testable, and achievable.</td></tr>
+    <tr><td><strong>Security</strong></td><td>Password hashing, parameterized SQL, hierarchy/scope checks</td><td>Protects credentials and limits unauthorized access [1][3].</td></tr>
+    <tr><td><strong>Task &amp; Rewards</strong></td><td>Validated service rules and immutable transactions</td><td>Ensures fair deadlines, reward eligibility, and audit history.</td></tr>
+    <tr><td><strong>Graphs</strong></td><td>Matplotlib bar, line, and pie charts</td><td>Provides clear, exportable statistical visuals [4].</td></tr>
+    <tr><td><strong>Testing</strong></td><td>Unit, integration, authorization, and scenario tests</td><td>Verifies rules, permissions, calculations, and workflows.</td></tr>
+    <tr><td><strong>Reporting</strong></td><td>Terminal reports, graph images, and CSV export</td><td>Provides readable summaries and portable data.</td></tr>
+    <tr><td><strong>Backup</strong></td><td>Dated local SQLite backups</td><td>Supports recovery without internet or cloud services.</td></tr>
+  </table>
+  <div class="callout note-box"><strong>Note:</strong> Authentication, hierarchy enforcement, and task management form the first milestone. Rewards, dashboards, graphs, notes, notifications, audit, and backup will be integrated incrementally and tested through complete workforce scenarios.</div>
+  <div class="page-no">8</div>
+</section>
+
+</body>
+</html>

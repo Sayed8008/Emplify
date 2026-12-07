@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "employee-workforce-management"
+version = "1.0.0"
+description = "Offline terminal-based hierarchical workforce task management"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+workforce = "workforce.frontend.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["workforce*"]
+exclude = ["tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
