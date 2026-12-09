@@ -85,6 +85,15 @@ class WorkforceSystemTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.service.update_active_hours(user_id, "25:00", "17:30")
 
+    def test_user_can_change_own_full_name(self) -> None:
+        updated = self.service.update_full_name(self.employee["id"], "  Asha Ahmed  ")
+        self.assertEqual(updated["full_name"], "Asha Ahmed")
+        self.assertEqual(self.service.authenticate("employee", "Employee123", "Employee")["full_name"],
+                         "Asha Ahmed")
+        with self.assertRaisesRegex(ValidationError, "Full name is required"):
+            self.service.update_full_name(self.employee["id"], "   ")
+        self.assertEqual(self.service.get_user(self.employee["id"])["full_name"], "Asha Ahmed")
+
     def test_profile_picture_preserves_original_file(self) -> None:
         source = self.root / "landscape.png"
         picture = Image.new("RGB", (900, 450), "red")

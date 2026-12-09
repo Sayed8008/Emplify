@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Employee's Workforce Management System — SDP-II Proposal</title>
+<title>EMPlify — SDP-II Proposal</title>
 <style>
   @page { size: Letter; margin: 0; }
   * { box-sizing: border-box; }
@@ -94,7 +94,7 @@
   <div class="term">Fall 2026</div>
   <div class="proposal">Project Proposal on SDP-II</div>
   <div class="label">Title</div>
-  <div class="title">Employee's Workforce Management System</div>
+  <div class="title">EMPlify</div>
   <table>
     <tr><th>Submitted by</th><th>Supervised by</th></tr>
     <tr>
@@ -108,14 +108,14 @@
       <td><span class="person">Ali Azgar</span>Assistant Professor<br>Department of CSE, BUBT</td>
     </tr>
   </table>
-  <div class="cover-footer">Employee's Workforce Management System</div>
+  <div class="cover-footer">EMPlify</div>
 </section>
 
 <!-- Page 1 -->
 <section class="page">
   <h1>Introduction</h1>
   <p>Organizations depend on coordinated work across people with different responsibilities. In many small and medium organizations, tasks are distributed through informal messages, spreadsheets, or verbal instructions. This makes it difficult to identify responsibility, follow deadlines, review progress, and evaluate performance consistently.</p>
-  <p>The Employee's Workforce Management System is a terminal-based application that combines hierarchical task assignment, progress tracking, rewards, performance monitoring, statistical reports, private notes, notifications, and audit records in one workspace. It provides four role-specific portals: Employee, Manager, HR, and Admin.</p>
+  <p>EMPlify is a terminal-based application that combines hierarchical task assignment, progress tracking, rewards, performance monitoring, statistical reports, private notes, notifications, and audit records in one workspace. It provides four role-specific portals: Employee, Manager, HR, and Admin.</p>
   <p>The portals follow the hierarchy <strong>Admin → HR → Manager → Employee</strong>. Authorized higher roles may assign tasks to permitted lower roles and view their performance statistics. Admin, HR, and Manager users may also assign tasks to themselves; Employee users cannot. A self-assigned task never increases or decreases reward points.</p>
   <p>The application will be developed in Python and will use SQLite for local data storage. Python provides a standard interface to SQLite, while SQLite is a lightweight disk-based database that does not require a separate database server [1]. A layered design will separate the terminal interface, business rules, analytics, repositories, and database operations.</p>
   <div class="callout"><strong>Project scope:</strong> The first version is intended for one organization using a local SQLite database. Each account has one assigned role and enters through the corresponding Employee, Manager, HR, or Admin portal. Portal selection does not grant permission; the stored role and hierarchy scope are verified during login and before sensitive operations.</div>
@@ -281,7 +281,7 @@
     .box{fill:url(#bluebox);stroke:#008ae0;stroke-width:1.2;rx:5}.flow{fill:none;stroke:#07589e;stroke-width:2;marker-end:url(#arrow)}
   </style>
   <rect x="62" y="4" width="636" height="47" rx="6" fill="url(#navy)" filter="url(#shadow)"/>
-  <text x="380" y="25" text-anchor="middle" class="w b l" font-family="Arial">Employee's Workforce Management System</text>
+  <text x="380" y="25" text-anchor="middle" class="w b l" font-family="Arial">EMPlify</text>
   <text x="380" y="42" text-anchor="middle" class="w m" font-family="Arial">Software Workflow Diagram</text>
   <rect x="298" y="60" width="164" height="30" rx="17" fill="#079b32"/>
   <text x="380" y="81" text-anchor="middle" class="w b l" font-family="Arial">START</text>

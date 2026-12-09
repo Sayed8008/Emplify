@@ -28,15 +28,15 @@ def ui_message(value: str, kind: str = "info") -> None:
         print(value)
 
 
-def prompt(label: str, required: bool = True) -> str:
+def prompt(label: str, required: bool = True, *, validation_kind: str = "warning") -> str:
     for attempt in range(3):
         value = input(f"{label}: ").strip()
         if value == "0":
             raise MenuBack
         if value or not required:
             return value
-        ui_message(f"A value is required. ({2 - attempt} tries left)", "warning")
-    ui_message("Returning to menu.", "warning")
+        ui_message(f"A value is required. ({2 - attempt} tries left)", validation_kind)
+    ui_message("Returning to menu.", validation_kind)
     raise MenuBack
 
 
@@ -278,58 +278,75 @@ class TerminalApp:
             (self.users_menu if selected == 0 else self.admin_menu)(user)
 
     def profile_menu(self, user: dict[str, Any]) -> None:
+        notice: tuple[str, str] | None = None
         while True:
             profile = self.service.get_user(user["id"])
             picture = profile["profile_picture"]
             picture_path = self.service.db.path.parent / picture if picture else None
-            if not ui.show_fields(f"Profile — {profile['full_name']}", [
-                ("Username", profile["username"]), ("Role", profile["role"]),
-                ("Gmail", profile["gmail"] or "-"), ("Phone", profile["phone"] or "-"),
-                ("Active hours", profile["active_hours"] or "-"),
-            ]):
+            rich_profile = ui.show_profile(profile, picture_path, notice)
+            if not rich_profile:
                 print(f"\nProfile — {profile['full_name']}")
                 print(f"Username: {profile['username']} | Role: {profile['role']}")
                 print(f"Gmail: {profile['gmail'] or '-'} | Phone: {profile['phone'] or '-'}")
                 print(f"Active hours: {profile['active_hours'] or '-'}")
-            if picture_path:
-                print("Picture:")
-                if not picture_path.is_file():
-                    print("  Saved photo is missing.")
+                if picture_path:
+                    print("Picture:")
+                    if not picture_path.is_file():
+                        print("  Saved photo is missing.")
+                    else:
+                        try:
+                            if not render_profile_picture(picture_path):
+                                print("  Inline images are unavailable in this terminal session.")
+                                print(f"  Saved photo: {picture_path}")
+                        except (OSError, ValueError):
+                            print("  Picture could not be displayed.")
                 else:
-                    try:
-                        if not render_profile_picture(picture_path):
-                            print("  Inline images are unavailable in this terminal session.")
-                            print(f"  Saved photo: {picture_path}")
-                    except (OSError, ValueError):
-                        print("  Picture could not be displayed.")
+                    print("Picture: -")
+                if notice:
+                    ui_message(*notice)
+            notice = None
+            if rich_profile:
+                selected = None
+                valid_choices = {str(number) for number in range(len(ui.PROFILE_ACTIONS) + 1)}
+                for attempt in range(3):
+                    choice = ui.profile_prompt()
+                    if choice in valid_choices:
+                        selected = int(choice) - 1 if choice != "0" else None
+                        break
+                    ui_message(f"Invalid selection. ({2 - attempt} tries left)", "error")
+                else:
+                    return
             else:
-                print("Picture: -")
-            selected = choose("Profile options", [
-                "Add/change picture", "Edit Gmail", "Edit phone", "Edit active hours", "Change password"
-            ])
+                selected = choose("Profile options", list(ui.PROFILE_ACTIONS), max_choices=6)
             if selected is None:
                 return
             try:
                 if selected == 0:
-                    self.service.update_profile_picture(user["id"], prompt("PNG or JPEG file path"))
-                    ui_message("Profile picture saved.", "success")
+                    self.service.update_profile_picture(user["id"], prompt("PNG or JPEG file path", validation_kind="error"))
+                    notice = ("Profile picture saved.", "success")
                 elif selected == 1:
                     self.service.update_gmail(user["id"], prompt("Gmail (blank to clear)", required=False))
-                    ui_message("Gmail updated.", "success")
+                    notice = ("Gmail updated.", "success")
                 elif selected == 2:
                     self.service.update_phone(user["id"], prompt("Phone (blank to clear)", required=False))
-                    ui_message("Phone updated.", "success")
+                    notice = ("Phone updated.", "success")
                 elif selected == 3:
-                    start = prompt("Active from (HH:MM)")
-                    end = prompt("Active until (HH:MM)")
+                    start = prompt("Active from (HH:MM)", validation_kind="error")
+                    end = prompt("Active until (HH:MM)", validation_kind="error")
                     self.service.update_active_hours(user["id"], start, end)
-                    ui_message("Active hours updated.", "success")
-                else:
+                    notice = ("Active hours updated.", "success")
+                elif selected == 4:
                     self.change_password(user)
+                else:
+                    updated = self.service.update_full_name(
+                        user["id"], prompt("New full name", validation_kind="error")
+                    )
+                    user["full_name"] = updated["full_name"]
+                    notice = ("Name updated.", "success")
             except MenuBack:
                 continue
             except WorkforceError as exc:
-                ui_message(f"Error: {exc}", "error")
+                notice = (f"Error: {exc}", "error")
 
     # ---------- tasks ----------
     def tasks_menu(self, user: dict[str, Any]) -> None:
@@ -724,7 +741,7 @@ class TerminalApp:
         new = prompt_password("New password (0 to go back): ")
         confirm = prompt_password("Confirm new password (0 to go back): ")
         if new != confirm:
-            ui_message("Passwords do not match.", "warning")
+            ui_message("Passwords do not match.", "error")
             pause()
             return
         self.service.change_password(user["id"], old, new)

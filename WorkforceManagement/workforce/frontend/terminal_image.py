@@ -25,6 +25,25 @@ def supports_inline_images(stream: TextIO, environment: Mapping[str, str]) -> bo
     )
 
 
+def profile_picture_sequence(path: str | Path, *, stay_in_place: bool = False) -> str:
+    """Build the existing Warp inline-image sequence without moving the cursor."""
+    with Image.open(path) as original:
+        avatar = ImageOps.fit(
+            ImageOps.exif_transpose(original).convert("RGBA"),
+            AVATAR_SIZE,
+            method=Image.Resampling.LANCZOS,
+        )
+        buffer = BytesIO()
+        avatar.save(buffer, format="PNG", optimize=True)
+    png = buffer.getvalue()
+    payload = base64.b64encode(png).decode("ascii")
+    cursor_option = ";doNotMoveCursor=1" if stay_in_place else ""
+    return (
+        f"\x1b]1337;File=inline=1;size={len(png)};width=120px;height=120px;"
+        f"preserveAspectRatio=1{cursor_option}:{payload}\x07"
+    )
+
+
 def render_profile_picture(
     path: str | Path,
     *,
@@ -36,20 +55,6 @@ def render_profile_picture(
     current_environment = environment if environment is not None else os.environ
     if not supports_inline_images(output_stream, current_environment):
         return False
-
-    with Image.open(path) as original:
-        avatar = ImageOps.fit(
-            ImageOps.exif_transpose(original).convert("RGBA"),
-            AVATAR_SIZE,
-            method=Image.Resampling.LANCZOS,
-        )
-        buffer = BytesIO()
-        avatar.save(buffer, format="PNG", optimize=True)
-    png = buffer.getvalue()
-    payload = base64.b64encode(png).decode("ascii")
-    output_stream.write(
-        f"\x1b]1337;File=inline=1;size={len(png)};width=120px;height=120px;"
-        f"preserveAspectRatio=1:{payload}\x07\n"
-    )
+    output_stream.write(profile_picture_sequence(path) + "\n")
     output_stream.flush()
     return True

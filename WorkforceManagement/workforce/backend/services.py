@@ -366,7 +366,7 @@ class WorkforceService:
             self._audit(connection, user_id, "change_password", "user", user_id)
 
     def _update_profile_value(self, user_id: int, field: str, value: str | None) -> dict[str, Any]:
-        if field not in {"gmail", "phone", "active_hours"}:
+        if field not in {"full_name", "gmail", "phone", "active_hours"}:
             raise ValueError("Unsupported profile field.")
         with self.db.transaction() as connection:
             user = self._require_user(connection, user_id)
@@ -383,6 +383,12 @@ class WorkforceService:
         if gmail and (len(gmail) > 254 or not GMAIL_RE.fullmatch(gmail)):
             raise ValidationError("Enter a valid @gmail.com address.")
         return self._update_profile_value(user_id, "gmail", gmail or None)
+
+    def update_full_name(self, user_id: int, full_name: str) -> dict[str, Any]:
+        full_name = full_name.strip()
+        if not full_name:
+            raise ValidationError("Full name is required.")
+        return self._update_profile_value(user_id, "full_name", full_name)
 
     def update_phone(self, user_id: int, phone: str) -> dict[str, Any]:
         phone = re.sub(r"[\s()\-]", "", phone)

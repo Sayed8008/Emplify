@@ -59,7 +59,7 @@ Project Proposal on SDP\-II
 .ce
 .ps 15
 .ft B
-Employee's Workforce Management System
+EMPlify
 .ft R
 .ps 11
 .sp 0.2
@@ -96,7 +96,7 @@ Introduction
 .PP
 Organizations depend on coordinated work across people with different responsibilities. In many small and medium organizations, tasks are distributed through informal messages, spreadsheets, or verbal instructions. This makes it difficult to know who assigned a task, who is responsible for it, whether the deadline was met, and how individuals or teams are performing over time.
 .PP
-The Employee's Workforce Management System is a terminal\-based application that brings task planning, hierarchical assignment, progress tracking, rewards, performance monitoring, notes, notifications, and reporting into one workspace. It provides four role\-specific portals: Admin, HR, Manager, and Employee. The roles form a controlled hierarchy in which a higher role can assign work to permitted lower roles and view their performance information. Employees receive and complete assigned work but cannot assign tasks to themselves. Admin, HR, and Manager users may create self\-assigned tasks for personal organization; however, self\-assigned tasks never increase or decrease reward points.
+EMPlify is a terminal\-based application that brings task planning, hierarchical assignment, progress tracking, rewards, performance monitoring, notes, notifications, and reporting into one workspace. It provides four role\-specific portals: Admin, HR, Manager, and Employee. The roles form a controlled hierarchy in which a higher role can assign work to permitted lower roles and view their performance information. Employees receive and complete assigned work but cannot assign tasks to themselves. Admin, HR, and Manager users may create self\-assigned tasks for personal organization; however, self\-assigned tasks never increase or decrease reward points.
 .PP
 This proposal deliberately excludes general employee\-administration functions. The system will not manage attendance, leave, payroll, recruitment, benefits, or employee lifecycle processes. Basic user identity, role, and reporting relationships will be stored only to support login, access control, task routing, and performance reporting.
 .PP

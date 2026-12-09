@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import io
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
+from PIL import Image
 
 from workforce.frontend.cli import choose
 from workforce.frontend import presentation as ui
@@ -21,6 +25,29 @@ def plain(value: str) -> str:
 
 
 class PresentationTests(unittest.TestCase):
+    def test_profile_is_one_responsive_panel_with_native_image(self) -> None:
+        profile = {"full_name": "Md. Abu Sayed", "username": "sayed8008", "role": "Admin",
+                   "gmail": None, "phone": None, "active_hours": None}
+        with tempfile.TemporaryDirectory() as directory:
+            picture = Path(directory) / "profile.png"
+            Image.new("RGB", (240, 120), "blue").save(picture)
+            for width in (80, 30):
+                output = TtyOutput()
+                with patch("sys.stdout", output), patch.dict("os.environ", {
+                    "TERM": "xterm-256color", "TERM_PROGRAM": "WarpTerminal", "COLUMNS": str(width),
+                }):
+                    self.assertTrue(ui.show_profile(profile, picture))
+                rendered = plain(output.getvalue())
+                self.assertEqual(rendered.count("USER PROFILE"), 1)
+                self.assertIn("doNotMoveCursor=1", rendered)
+                self.assertIn("Md. Abu Sayed", rendered)
+                self.assertIn("@sayed8008", rendered)
+                self.assertIn("PROFILE SETTINGS", rendered)
+                self.assertIn("Not set", rendered)
+                self.assertIn("[0]", rendered)
+                if width == 30:
+                    self.assertLess(rendered.index("@sayed8008"), rendered.index("Role"))
+
     def test_interactive_menu_preserves_plain_menu_sequence(self) -> None:
         choices = ["Profile", "Tasks", "Reports", "Inbox", "Notes", "Admin options"]
         outputs = []

@@ -183,7 +183,7 @@ def make_docx(blocks):
         "word/styles.xml": STYLES,
         "word/settings.xml": '''<?xml version="1.0" encoding="UTF-8"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:updateFields w:val="true"/><w:compat/></w:settings>''',
         "word/footer1.xml": '''<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>''',
-        "docProps/core.xml": '''<?xml version="1.0" encoding="UTF-8"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Employee's Workforce Management System</dc:title><dc:subject>SDP-II Project Proposal</dc:subject><dc:creator>Md. Abu Sayed and team</dc:creator></cp:coreProperties>''',
+        "docProps/core.xml": '''<?xml version="1.0" encoding="UTF-8"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>EMPlify</dc:title><dc:subject>SDP-II Project Proposal</dc:subject><dc:creator>Md. Abu Sayed and team</dc:creator></cp:coreProperties>''',
         "docProps/app.xml": '''<?xml version="1.0" encoding="UTF-8"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Office Word</Application><Company>BUBT</Company></Properties>''',
     }
     with zipfile.ZipFile(DOCX, "w", zipfile.ZIP_DEFLATED) as archive:

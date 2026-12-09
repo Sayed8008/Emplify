@@ -6,13 +6,19 @@ import locale
 import math
 import os
 import sys
+from pathlib import Path
 from typing import Any, Iterable, TextIO
 
 from rich import box
 from rich.console import Console, Group
 from rich.panel import Panel
+from rich.prompt import Prompt
+from rich.rule import Rule
+from rich.segment import ControlType, Segment
 from rich.table import Table
 from rich.text import Text
+
+from .terminal_image import profile_picture_sequence, supports_inline_images
 
 
 CYAN = "#22D3EE"
@@ -32,6 +38,8 @@ STATUS_STYLES = {
     "Overdue": RED,
 }
 PRIORITY_STYLES = {"High": RED, "Medium": AMBER, "Low": SLATE}
+PROFILE_ACTIONS = ("Change profile picture", "Edit Gmail", "Edit phone number",
+                   "Edit active hours", "Change password", "Change name")
 
 
 def enabled(stream: TextIO | None = None) -> bool:
@@ -132,6 +140,96 @@ def show_fields(title: str, fields: list[tuple[str, Any]]) -> bool:
     _console().print(Panel(grid, title=Text(title, style=f"bold {CYAN}"),
                            border_style="dim", padding=(0, 1), expand=False))
     return True
+
+
+class _InlineAvatar:
+    """Reserve terminal cells for the existing Warp image inside a Rich grid."""
+
+    def __init__(self, sequence: str) -> None:
+        self.sequence = sequence
+
+    def __rich_console__(self, console: Console, options: Any) -> Iterable[Segment]:
+        yield Segment(self.sequence, control=((ControlType.CURSOR_FORWARD, 0),))
+        yield Segment(" " * 18 + "\n")
+        for _ in range(7):
+            yield Segment(" " * 18 + "\n")
+
+
+def _profile_avatar(picture_path: Path | None, *, width: int = 18,
+                    allow_inline: bool = True) -> Any:
+    if picture_path and picture_path.is_file():
+        if allow_inline and supports_inline_images(sys.stdout, os.environ):
+            try:
+                return _InlineAvatar(profile_picture_sequence(picture_path, stay_in_place=True))
+            except (OSError, ValueError):
+                pass
+        caption = "PHOTO SAVED\nWarp preview"
+    else:
+        caption = "NO PHOTO" if picture_path is None else "PHOTO MISSING"
+    return Panel(Text(caption, style=SLATE, justify="center"), box=box.ROUNDED,
+                 border_style=CYAN, width=width, height=8 if width >= 18 else 5,
+                 padding=(2, 0) if width >= 18 else (0, 0))
+
+
+def show_profile(profile: dict[str, Any], picture_path: Path | None,
+                 notice: tuple[str, str] | None = None) -> bool:
+    """Draw the complete profile screen in one responsive panel."""
+    if not enabled():
+        return False
+    con = _console()
+    con.clear()
+    compact = con.width < 30
+    details = Table.grid(padding=(0, 1))
+    if compact:
+        details.add_column(overflow="fold")
+    else:
+        details.add_column(width=12, no_wrap=True, style=SLATE)
+        details.add_column(width=1, no_wrap=True, style=SLATE)
+        details.add_column(style=WHITE, overflow="fold")
+    for label, key in (("Role", "role"), ("Gmail", "gmail"),
+                       ("Phone", "phone"), ("Active hours", "active_hours")):
+        value = profile.get(key)
+        value_style = GREEN if key == "role" and value == "Admin" else WHITE
+        rendered_value = Text(str(value), style=value_style) if value else Text("Not set", style="dim")
+        if compact:
+            details.add_row(Text(label + ":", style=SLATE))
+            details.add_row(rendered_value)
+        else:
+            details.add_row(label, ":", rendered_value)
+    identity = Group(Text(str(profile["full_name"]), style="bold white"),
+                     Text("@" + str(profile["username"]), style=CYAN),
+                     Text(""), details)
+    avatar = _profile_avatar(picture_path, width=min(18, max(10, con.width - 4)),
+                             allow_inline=con.width >= 24)
+    if con.width >= 62:
+        top = Table.grid(padding=(0, 3))
+        top.add_column(width=18, no_wrap=True)
+        top.add_column(ratio=1)
+        top.add_row(avatar, identity)
+    else:
+        top = Group(avatar, identity)
+    actions = Table.grid(padding=(0, 1))
+    actions.add_column(width=3, no_wrap=True)
+    actions.add_column()
+    for number, label in enumerate(PROFILE_ACTIONS, 1):
+        actions.add_row(Text(f"[{number}]", style=CYAN), Text(label, style="bright_white"))
+    actions.add_row(Text("[0]", style=SLATE), Text("Back to dashboard", style=SLATE))
+    section_title = "SETTINGS" if con.width < 28 else "PROFILE SETTINGS"
+    contents = [top, Rule(Text(section_title, style=f"bold {CYAN}"), style=CYAN), actions]
+    if notice:
+        message, kind = notice
+        contents.append(Text(message, style=GREEN if kind == "success" else RED))
+    con.print(Panel(Group(*contents), title=Text("USER PROFILE", style=f"bold {CYAN}"),
+                    title_align="center", border_style=CYAN, box=box.ROUNDED,
+                    padding=(0, 1) if con.width < 45 else (1, 2),
+                    width=min(con.width, 78)))
+    return True
+
+
+def profile_prompt() -> str:
+    if enabled():
+        return Prompt.ask(Text("❯ Select an option", style=CYAN), console=_console()).strip()
+    return input("Select an option: ").strip()
 
 
 def show_performance(data: dict[str, Any]) -> bool:

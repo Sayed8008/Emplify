@@ -369,6 +369,44 @@ class TerminalPasswordTests(unittest.TestCase):
         self.assertIn("Saved photo:", output)
         self.assertNotIn("Picture could not be displayed", output)
 
+    def test_rich_profile_refreshes_after_edit(self) -> None:
+        class TtyOutput(io.StringIO):
+            def isatty(self) -> bool:
+                return True
+
+        output = TtyOutput()
+        with (
+            patch("sys.stdout", output),
+            patch("builtins.input", side_effect=["2", "updated@gmail.com", "0"]),
+            patch.dict("os.environ", {"TERM": "xterm-256color", "COLUMNS": "70"}),
+        ):
+            TerminalApp(self.db_path).profile_menu(self.admin)
+        self.assertEqual(output.getvalue().count("USER PROFILE"), 2)
+        self.assertIn("Gmail updated.", output.getvalue())
+        self.assertIn("updated@gmail.com", output.getvalue())
+        self.assertEqual(WorkforceService(Database(self.db_path)).get_user(self.admin["id"])["gmail"],
+                         "updated@gmail.com")
+
+    def test_change_name_updates_profile_and_dashboard_identity(self) -> None:
+        class TtyOutput(io.StringIO):
+            def isatty(self) -> bool:
+                return True
+
+        output = TtyOutput()
+        user = dict(self.admin)
+        with (
+            patch("sys.stdout", output),
+            patch("builtins.input", side_effect=["6", "  New Admin Name  ", "0"]),
+            patch.dict("os.environ", {"TERM": "xterm-256color", "COLUMNS": "70"}),
+        ):
+            TerminalApp(self.db_path).profile_menu(user)
+        self.assertIn("[6]", output.getvalue())
+        self.assertIn("Change name", output.getvalue())
+        self.assertIn("Name updated.", output.getvalue())
+        self.assertEqual(user["full_name"], "New Admin Name")
+        self.assertEqual(WorkforceService(Database(self.db_path)).get_user(user["id"])["full_name"],
+                         "New Admin Name")
+
     def test_profile_picture_upload_accepts_warp_escaped_path(self) -> None:
         source = Path(self.temp.name) / "Screenshot From Demo.jpg"
         Image.new("RGB", (611, 710), (30, 70, 120)).save(source)
