@@ -13,3 +13,6 @@ WorkforceManagement/data/
 
 # Local editor state
 .commandcode/
+
+# Local academic documents, supporting images, and viva materials
+/docs/

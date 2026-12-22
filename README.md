@@ -46,6 +46,8 @@ python -m unittest discover -s tests -v
 
 The tests use temporary databases. See [CONTRIBUTING.md](CONTRIBUTING.md) for the maintenance workflow.
 
+Code files are assigned to the five team members in [Code file ownership](CODE_OWNERSHIP.md), with exactly one owner per file.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -54,7 +56,8 @@ The tests use temporary databases. See [CONTRIBUTING.md](CONTRIBUTING.md) for th
 | [`WorkforceManagement/workforce/backend/`](WorkforceManagement/workforce/backend/) | Business rules, authorization, security, and SQLite storage |
 | [`WorkforceManagement/tests/`](WorkforceManagement/tests/) | Automated tests |
 | [`WorkforceManagement/scripts/`](WorkforceManagement/scripts/) | Presentation data generator |
-| [`docs/`](docs/) | Project proposals, report reference, and document assets |
-| [`scripts/`](scripts/) | Proposal document generator |
+| [`scripts/`](scripts/) | Optional proposal document generator; requires local proposal sources |
 
-For portal behavior, reporting, backups, and limitations, read the [application guide](WorkforceManagement/README.md). For academic documents and their source files, read the [documentation index](docs/README.md).
+For portal behavior, reporting, backups, and limitations, read the [application guide](WorkforceManagement/README.md).
+
+Academic proposals, supporting images, report templates, and viva materials stay locally under `docs/`, which is ignored by Git. They are not needed to install, run, or test the application.

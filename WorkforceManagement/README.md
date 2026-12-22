@@ -72,7 +72,7 @@ CSV exports default to `data/reports/` and database backups to `data/backups/`; 
 | `scripts/seed_demo.py` | Isolated presentation data generator |
 | `data/` | Local databases, images, reports, and backups; ignored by Git |
 
-Proposal documents and their generator live in the parent repository's [`docs/`](../docs/) and [`scripts/`](../scripts/) directories.
+Academic documents stay in the ignored local `docs/` directory at the repository root. The optional proposal generator lives in [`scripts/`](../scripts/) and requires those local sources. Neither is needed to run the application.
 
 ## Tests
 
