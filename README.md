@@ -1,30 +1,178 @@
 # EMPlify
 
-EMPlify is an offline Python 3.10+ and SQLite terminal application with Admin, HR, Manager, and Employee portals.
+**Offline workforce task management with role-based access and performance reporting.**
 
-## Install and run
+EMPlify is a Python and SQLite terminal application developed as a university Software Development Project II (SDP-II). It brings task assignment, progress tracking, deadline management, and performance reporting into a single local application for an organization's Admin, HR, Manager, and Employee users.
 
-Run these commands from the repository root:
+## Academic context
+
+| Item | Details |
+| --- | --- |
+| University | Bangladesh University of Business and Technology (BUBT) |
+| Department | Computer Science and Engineering |
+| Course | Software Development Project II (SDP-II) |
+| Semester | Fall 2026 |
+| Supervisor | Ali Azgar, Assistant Professor, Department of CSE |
+
+## Project objectives
+
+- Replace scattered task records with a consistent assignment and tracking workflow.
+- Control access through user roles and organizational reporting relationships.
+- Preserve task progress, comments, and activity history for accountability.
+- Calculate performance metrics and reward eligible on-time completions.
+- Apply modular design, relational data modeling, input validation, and automated testing.
+
+## Features
+
+| Area | Implemented capabilities |
+| --- | --- |
+| Accounts and access | Role-specific login, reporting hierarchy, account activation, and password changes |
+| Task management | Assignment, priorities, deadlines, progress updates, status filters, comments, and history |
+| Performance | Personal and authorized team reports, completion metrics, terminal charts, and CSV export |
+| Rewards | Configurable points for eligible delegated tasks completed on time; self-assigned tasks earn no points |
+| Profiles | Full name, Gmail, phone, active hours, and PNG/JPEG profile pictures |
+| Communication | Role-targeted announcements, in-app notifications, and private notes |
+| Administration | User and hierarchy management, audit history, reward settings, and database backup/restore |
+
+### User roles
+
+| Role | Access |
+| --- | --- |
+| Admin | Organization-wide administration, user and hierarchy management, tasks, reports, audit history, and backups |
+| HR | Task assignment and performance reporting within authorized lower-role reporting scope, plus personal tasks |
+| Manager | Task assignment and team reporting within authorized employee reporting scope, plus personal tasks |
+| Employee | Assigned task progress and completion, personal performance, and reward history |
+
+All roles can manage their own profiles and private notes, comment on accessible tasks, and read relevant announcements. Employees cannot assign tasks. Only a task's assignee can update its progress or complete it. The backend enforces access rules independently of menu visibility.
+
+## Technology stack
+
+| Component | Technology |
+| --- | --- |
+| Language | Python 3.10 or newer |
+| Database | SQLite through Python's `sqlite3` module |
+| Terminal presentation | Rich |
+| Image processing | Pillow |
+| Password storage | PBKDF2-HMAC-SHA256 with per-password random salts |
+| Automated testing | Python `unittest` and `unittest.mock` |
+| Packaging | `pyproject.toml` with setuptools |
+
+## Architecture
+
+The project separates terminal interaction, business rules, and persistence into top-level packages.
+
+```text
+main.py
+   |
+   v
+frontend/  ----->  backend/  ----->  database/  ----->  SQLite
+menus and         validation,      schema,
+display           permissions,     connections,
+                  workflows        transactions
+```
+
+The frontend collects input and displays results. The backend validates actions, checks permissions, and coordinates business operations. The database layer manages SQLite connections, schema initialization, transactions, and backup primitives. Related writes, such as task completion and reward creation, are grouped in transactions.
+
+### Repository structure
+
+```text
+Emplify/
+├── main.py                  # Application entry point
+├── pyproject.toml           # Dependencies and package configuration
+├── README.md
+├── .gitignore
+├── frontend/
+│   ├── __init__.py
+│   ├── cli.py               # Menus, input, and user workflows
+│   ├── presentation.py      # Rich panels, tables, and charts
+│   └── terminal_image.py    # Supported inline profile images
+├── backend/
+│   ├── __init__.py
+│   ├── services.py          # Business rules and authorization
+│   ├── security.py          # Password hashing and verification
+│   └── errors.py            # Application exceptions
+├── database/
+│   ├── __init__.py
+│   └── connection.py        # Schema, transactions, and backups
+├── scripts/
+│   └── seed_demo.py         # Isolated presentation dataset
+└── tests/
+    ├── __init__.py
+    ├── test_cli.py
+    ├── test_demo_seed.py
+    ├── test_presentation.py
+    └── test_workforce.py
+```
+
+Local application data is generated under `data/` and ignored by Git. Academic documents, supporting images, and viva materials remain locally under the ignored `docs/` directory; they are not required to run the application.
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.10 or newer with `pip` and virtual environment support.
+- Git to clone the repository.
+- A terminal. A UTF-8 interactive terminal provides the best presentation; plain text output is available for limited terminals.
+
+### Installation
 
 ```bash
+git clone https://github.com/Sayed8008/Emplify.git
+cd Emplify
 python3 -m venv .venv
+```
+
+Activate the virtual environment:
+
+```bash
+# Linux / macOS
 source .venv/bin/activate
+```
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Install the application and start it from the repository root:
+
+```bash
 python -m pip install -e .
 python main.py
 ```
 
-The first run prompts you to create an Admin account. The database defaults to `data/workforce.db`; choose another path with `python main.py --database path/to/file.db`. Once installed, the `emplify` command is also available and accepts the same `--database` option.
+On systems where Python is available as `python` rather than `python3`, use `python -m venv .venv` when creating the environment.
 
-The terminal uses Rich for menus, tables, and charts when supported. Noninteractive terminals, limited encodings, and `TERM=dumb` fall back to plain text. `NO_COLOR` is respected. Profile pictures can appear inline in a supported Warp session on Linux.
+The first run prompts you to create the initial Admin account. There are no default credentials for the normal application database. After installation, `emplify` is also available as a command.
+
+### Database selection
+
+The default database is `data/workforce.db`, relative to the working directory. Run commands from the repository root to use the same location consistently.
+
+```bash
+python main.py --database path/to/workforce.db
+```
+
+### Basic workflow
+
+1. Create the initial Admin account, then sign in through the Admin portal.
+2. Create user accounts and configure their roles and reporting relationships.
+3. Sign in as an authorized supervisor and assign a task with a priority and deadline.
+4. Sign in as the assignee to update progress, add comments, and complete the task.
+5. Review task history, performance reports, notifications, and eligible reward points.
+
+Enter `0` to go back, cancel a field, log out, or exit, depending on the current screen. Invalid menu choices and field values allow three attempts in the documented input flows. Usernames are case insensitive.
 
 ## Presentation demo
 
-Create a separate database with fictional users, a reporting hierarchy, 50 tasks, comments, announcements, notifications, notes, rewards, and reports:
+A separate fictional dataset supports project demonstrations without changing the normal application database. It includes 15 profiles, 50 tasks, a reporting hierarchy, comments, announcements, notes, rewards, avatars, and sample reports.
 
 ```bash
 python scripts/seed_demo.py
 python main.py --database data/demo/emplify.db
 ```
+
+Select the matching portal and use one of these demo accounts:
 
 | Portal | Username | Password |
 | --- | --- | --- |
@@ -33,60 +181,65 @@ python main.py --database data/demo/emplify.db
 | Manager | `demo.manager.nadia` | `DemoPass123!` |
 | Employee | `demo.asha` | `DemoPass123!` |
 
-The seed command leaves an existing demo untouched. Run `python scripts/seed_demo.py --reset` to rebuild it. All generated demo data, including avatars and sample exports, stays in `data/demo/`. The normal `data/workforce.db` is unaffected. The sample password is only for presentation data.
+These credentials are for fictional demonstration accounts only. The normal application defaults to 10 points per eligible on-time completion; the demo configures 25 points.
 
-## Using the portals
+Running the seed again preserves an existing completed demo. To discard demo changes and rebuild its dataset:
 
-After signing in, the main menu provides **Profile**, **Tasks**, **Reports**, **Inbox**, and **Notes**. Admin users also have **Admin options**. Enter `0` to return to the previous menu, log out from the main menu, or exit from portal selection. Invalid menu choices and field values allow three attempts before returning to the menu. Usernames are case insensitive.
+```bash
+python scripts/seed_demo.py --reset
+```
 
-| Role | Access |
+The default seed writes under `data/demo/` and leaves `data/workforce.db` unchanged.
+
+## Data, reports, and backups
+
+| Default location | Contents |
 | --- | --- |
-| Admin | Organization-wide user and hierarchy management, tasks, reports, reward rules, announcements, audit history, and backup/restore |
-| HR | Authorized lower-scope task assignment and reports, plus personal tasks |
-| Manager | Authorized employee task assignment and team reports, plus personal tasks |
-| Employee | Assigned task progress and completion, personal performance and rewards |
+| `data/workforce.db` | Normal application database |
+| `data/demo/` | Separate demo database, avatars, and generated reports |
+| `data/profile_pictures/` | Profile images for the default database |
+| `data/reports/` | CSV exports |
+| `data/backups/` | SQLite backups |
 
-All roles can change their own password, comment on accessible tasks, manage private notes, and read relevant announcements. Employees cannot assign tasks. Self-assigned tasks earn zero reward points. The application does not include leave, attendance, payroll, or employee-record administration.
+Export and backup destinations can be changed in the menus. Profile pictures accept PNG or JPEG files up to 5 MB. Supported direct Warp sessions on Linux display an inline avatar; other terminals display the saved image path.
 
-### Tasks and reports
+Database restore validates SQLite integrity and required tables before copying the backup into the current database. Database backups do not include separately stored profile images; preserve the adjacent `profile_pictures/` folder when transferring an installation.
 
-Admin, HR, and Manager users can view **My tasks**, **Assigned tasks**, and **Create tasks**. Admin also has a read-only **All tasks** list. Employees see task filters directly. Lists support All, Active, Overdue, and Completed filters. Open a task by its displayed code to see details and comments; assignees can update progress or complete it from their own list.
+## Testing
 
-Task codes use the assigner's role prefix and a shared sequence starting at 101, such as `A101`, `M102`, and `H103`. Codes are case insensitive. Deadlines accept `YYYY-MM-DD`, `DD-MM-YYYY`, or ISO date/time values. A date without a time expires at 23:59:59 local time.
-
-Reports include personal and authorized team results, charts, and CSV export. The charts show exact counts alongside status, completion, reward, or dated trend bars. Announcements create notifications for their intended recipients.
-
-### Profiles and local files
-
-Profile settings include full name, Gmail, phone, daily active hours, password, and a PNG/JPEG picture up to 5 MB. Enter a normal file path, a quoted path, or a path with shell-escaped spaces. The original image is kept under `data/profile_pictures/`. On supported Warp terminals on Linux, it is shown as a 120 × 120 pixel inline avatar; elsewhere the app displays the saved path.
-
-CSV exports default to `data/reports/` and database backups to `data/backups/`; both destinations can be changed in the menus. Restore checks SQLite integrity and required tables before replacing the current database. Backups do not contain the separate `data/profile_pictures/` files, so copy that folder when transferring an installation.
-
-## Project layout
-
-| Path | Purpose |
-| --- | --- |
-| `frontend/` | Terminal interaction and presentation |
-| `backend/` | Business rules, permissions, and password security |
-| `database/` | SQLite schema, connections, transactions, and backup primitives |
-| `main.py` | Application entry point |
-| `pyproject.toml` | Package configuration and dependencies |
-| `tests/` | Automated CLI and service tests |
-| `scripts/seed_demo.py` | Isolated presentation data generator |
-| `data/` | Local databases, images, reports, and backups; ignored by Git |
-
-Academic documents, supporting images, viva materials, and the proposal generator stay locally under the ignored `docs/` directory. They are not required to install, run, or test the application.
-
-## Tests
-
-The test suite uses temporary databases and does not change operational data:
+Run the complete test suite from the repository root:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Limitations
+Run a focused suite when working on a particular area:
 
-- Overdue detection runs when a task is read, including a small write during `get_task()` or `list_tasks()`. There is no background scheduler.
-- The single-file SQLite database is intended for one organization on one machine; concurrent multi-user access is unsupported.
-- There is no network layer, web or mobile client, cloud sync, or email/SMS delivery.
+```bash
+python -m unittest tests.test_cli -v
+python -m unittest tests.test_presentation -v
+python -m unittest tests.test_workforce -v
+python -m unittest tests.test_demo_seed -v
+```
+
+Tests use temporary databases and cover terminal workflows, permissions, task lifecycle, rewards, profiles, reports, backup/restore, rendering, and repeatable demo generation.
+
+## Scope and limitations
+
+- Intended for one organization on one machine; concurrent multi-user access is unsupported.
+- Overdue detection runs during relevant service operations, including task reads. There is no background scheduler.
+- Notifications are in-app; email and SMS delivery are not implemented.
+- No web/mobile interface, network service, or cloud synchronization.
+- Attendance, leave, payroll, recruitment, and full employee-record administration are outside the project scope.
+
+## Team contributions
+
+The table records the team's assigned responsibilities and current code ownership.
+
+| Team member | Student ID | Assigned responsibilities | Assigned files |
+| --- | --- | --- | --- |
+| Md. Abu Sayed | 20255103162 | Business rules, authorization, password handling, and application errors | `backend/services.py`<br>`backend/security.py`<br>`backend/errors.py`<br>`backend/__init__.py` |
+| Inteshar Al Islam | 20255103168 | Application startup and terminal interaction | `main.py`<br>`frontend/cli.py`<br>`frontend/__init__.py` |
+| Md. Shaharia Islam | 20255103200 | CLI regression tests, demo verification, and terminal image rendering | `tests/test_cli.py`<br>`tests/test_demo_seed.py`<br>`frontend/terminal_image.py`<br>`tests/__init__.py` |
+| Md. Muztahid Hossain Abir | 20255103177 | Demo dataset, Rich presentation, and presentation tests | `scripts/seed_demo.py`<br>`frontend/presentation.py`<br>`tests/test_presentation.py` |
+| Majarul Islam Biplob | 20255103174 | SQLite schema and persistence, transactions, backups, and backend tests | `database/connection.py`<br>`database/__init__.py`<br>`tests/test_workforce.py` |
