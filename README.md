@@ -239,7 +239,7 @@ The table records the team's assigned responsibilities and current code ownershi
 | Team member | Student ID | Assigned responsibilities | Assigned files |
 | --- | --- | --- | --- |
 | Md. Abu Sayed | 20255103162 | Business rules, authorization, password handling, and application errors | `backend/services.py`<br>`backend/security.py`<br>`backend/errors.py`<br>`backend/__init__.py` |
-| Inteshar Al Islam | 20255103168 | Application startup and terminal interaction | `main.py`<br>`frontend/cli.py`<br>`frontend/__init__.py` |
-| Md. Shaharia Islam | 20255103200 | CLI regression tests, demo verification, and terminal image rendering | `tests/test_cli.py`<br>`tests/test_demo_seed.py`<br>`frontend/terminal_image.py`<br>`tests/__init__.py` |
+| Inteshar Al Islam | 20255103168 | CLI regression tests, demo verification, and terminal image rendering | `tests/test_cli.py`<br>`tests/test_demo_seed.py`<br>`frontend/terminal_image.py`<br>`tests/__init__.py` |
+| Md. Shaharia Islam | 20255103200 | Application startup and terminal interaction | `main.py`<br>`frontend/cli.py`<br>`frontend/__init__.py` |
 | Md. Muztahid Hossain Abir | 20255103177 | Demo dataset, Rich presentation, and presentation tests | `scripts/seed_demo.py`<br>`frontend/presentation.py`<br>`tests/test_presentation.py` |
 | Majarul Islam Biplob | 20255103174 | SQLite schema and persistence, transactions, backups, and backend tests | `database/connection.py`<br>`database/__init__.py`<br>`tests/test_workforce.py` |
