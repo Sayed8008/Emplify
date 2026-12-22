@@ -12,9 +12,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from ..backend.database import Database
-from ..backend.errors import WorkforceError
-from ..backend.services import FINAL_STATUSES, PRIORITIES, ROLES, WorkforceService
+from database.connection import Database
+from backend.errors import WorkforceError
+from backend.services import FINAL_STATUSES, PRIORITIES, ROLES, WorkforceService
 from . import presentation as ui
 from .terminal_image import render_profile_picture
 

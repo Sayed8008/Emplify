@@ -15,7 +15,7 @@ from typing import Any, Iterable
 
 from PIL import Image, UnidentifiedImageError
 
-from .database import Database
+from database.connection import Database
 from .errors import AuthenticationError, AuthorizationError, NotFoundError, ValidationError
 from .security import hash_password, verify_password
 

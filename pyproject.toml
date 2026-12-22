@@ -10,11 +10,11 @@ requires-python = ">=3.10"
 dependencies = ["Pillow>=10.0", "rich>=13.3"]
 
 [project.scripts]
-emplify = "workforce.frontend.cli:main"
+emplify = "frontend.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["workforce*"]
+include = ["frontend*", "backend*", "database*"]
 exclude = ["tests*"]
 
 [tool.pytest.ini_options]

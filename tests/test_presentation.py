@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from workforce.frontend.cli import choose
-from workforce.frontend import presentation as ui
+from frontend.cli import choose
+from frontend import presentation as ui
 
 
 class TtyOutput(io.StringIO):

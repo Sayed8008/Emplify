@@ -8,8 +8,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from workforce import Database, WorkforceService
-from workforce.backend.errors import AuthenticationError, AuthorizationError, NotFoundError, ValidationError
+from database.connection import Database
+from backend.services import WorkforceService
+from backend.errors import AuthenticationError, AuthorizationError, NotFoundError, ValidationError
 
 
 class WorkforceSystemTests(unittest.TestCase):

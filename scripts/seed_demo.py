@@ -14,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from workforce import Database, WorkforceService  # noqa: E402
+from database.connection import Database
+from backend.services import WorkforceService  # noqa: E402
 
 
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "demo" / "emplify.db"

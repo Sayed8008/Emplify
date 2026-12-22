@@ -9,7 +9,11 @@ build/
 dist/
 
 # Local application state
-WorkforceManagement/data/
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Local editor state
 .commandcode/

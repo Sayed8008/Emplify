@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from workforce import Database, WorkforceService
+from database.connection import Database
+from backend.services import WorkforceService
 
 
 class DemoSeedTests(unittest.TestCase):

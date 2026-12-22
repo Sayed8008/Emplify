@@ -1,4 +1,4 @@
-from workforce.frontend.cli import main
+from frontend.cli import main
 
 
 if __name__ == "__main__":

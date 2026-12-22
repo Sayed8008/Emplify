@@ -11,9 +11,10 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from workforce.frontend.cli import MenuBack, TerminalApp, choose, prompt_int, prompt_password, yes_no
-from workforce.frontend.terminal_image import render_profile_picture
-from workforce import Database, WorkforceService
+from frontend.cli import MenuBack, TerminalApp, choose, prompt_int, prompt_password, yes_no
+from frontend.terminal_image import render_profile_picture
+from database.connection import Database
+from backend.services import WorkforceService
 
 
 # ---------------------------------------------------------------------------
